@@ -255,7 +255,7 @@ banco.liga({
   dados: novo => {
     Object.assign(S, novo);
     if (!meu()) return;
-    mostra('app');
     pinta();
+    mostra('app');
   }
 });

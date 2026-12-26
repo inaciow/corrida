@@ -7,9 +7,20 @@
   <title>Corrida de leitura</title>
   <link rel="stylesheet" href="estilo.css">
   <script>
-    const falhou = e => {
+    const arquivos = [location.href, 'app.js', 'banco.js', 'cfg.js', 'conta.js', 'demo.js', 'estilo.css'];
+
+    const conserta = async () => {
+      if (document.querySelector('#carga').hidden || Date.now() - (sessionStorage.conserto ?? 0) < 60000) return false;
+      sessionStorage.conserto = Date.now();
+      await Promise.all(arquivos.map(a => fetch(a, { cache: 'reload' })));
+      location.reload();
+      return true;
+    };
+
+    const falhou = async e => {
+      if (await conserta().catch(() => false)) return;
       const aviso = document.querySelector('#aviso');
-      aviso.textContent = `O site falhou. Recarrega com Ctrl+Shift+R. (${e.message ?? e.reason?.message})`;
+      aviso.textContent = `O site falhou. Espera uns minutos e abre de novo. (${e.message ?? e.reason?.message})`;
       aviso.hidden = false;
     };
     addEventListener('error', falhou);
