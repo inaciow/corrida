@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import math
 import os
 import subprocess
 import sys
@@ -40,6 +41,8 @@ def valor(v):
         return campos(x)
     if tipo == 'integerValue':
         return int(x)
+    if tipo == 'nullValue':
+        return None
     return x
 
 
@@ -60,7 +63,7 @@ def busca(cfg):
 
 
 def total(pessoa):
-    return sum(l.get('ate', 0) for l in pessoa.get('livros', {}).values())
+    return sum(l.get('ate', 0) * (l.get('paginas') or 0) for l in pessoa.get('livros', {}).values())
 
 
 def falta(fator, quem, contra):
@@ -127,8 +130,8 @@ def main():
         sys.exit('falta escolher a regra no site' if e.code == 404 else f'o Firebase recusou, fica como estava: {e}')
     except (OSError, KeyError, ValueError) as e:
         sys.exit(f'sem resposta, fica como estava: {e!r}')
-    trava = f > 1e-9
-    print(f'travado, faltam {f:.1%} de um livro' if trava else f'liberado, sobram {-f:.1%} de um livro')
+    trava = f > 1e-6
+    print(f'travado, páginas que faltam: {math.ceil(f - 1e-6)}' if trava else f'liberado, páginas de sobra: {math.floor(1e-6 - f)}')
     if acao != 'ver':
         aplica(trava)
 

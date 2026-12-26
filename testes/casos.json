@@ -1,8 +1,9 @@
 [
   {"nome": "ninguém leu", "fator": 0.67, "quem": {}, "contra": {}, "falta": 0, "travado": false},
-  {"nome": "só a outra pessoa leu", "fator": 0.67, "quem": {}, "contra": {"a": {"ate": 1}}, "falta": 0.67, "travado": true},
-  {"nome": "no limite não trava", "fator": 0.5, "quem": {"a": {"ate": 0.5}}, "contra": {"a": {"ate": 1}}, "falta": 0, "travado": false},
-  {"nome": "na frente sobra", "fator": 1, "quem": {"a": {"ate": 0.3}}, "contra": {"a": {"ate": 0.2}}, "falta": -0.1, "travado": false},
-  {"nome": "soma vários livros", "fator": 0.75, "quem": {"a": {"ate": 1}}, "contra": {"a": {"ate": 1}, "b": {"ate": 1}}, "falta": 0.5, "travado": true},
-  {"nome": "livros pela metade também somam", "fator": 1, "quem": {"a": {"ate": 0.3}}, "contra": {"a": {"ate": 0.6}, "b": {"ate": 0.4}}, "falta": 0.7, "travado": true}
+  {"nome": "só a outra pessoa leu", "fator": 0.67, "quem": {}, "contra": {"a": {"ate": 1, "paginas": 300}}, "falta": 201, "travado": true},
+  {"nome": "no limite não trava", "fator": 0.5, "quem": {"a": {"ate": 0.5, "paginas": 200}}, "contra": {"a": {"ate": 1, "paginas": 200}}, "falta": 0, "travado": false},
+  {"nome": "na frente sobra", "fator": 1, "quem": {"a": {"ate": 0.3, "paginas": 400}}, "contra": {"a": {"ate": 0.2, "paginas": 400}}, "falta": -40, "travado": false},
+  {"nome": "soma vários livros", "fator": 0.75, "quem": {"a": {"ate": 1, "paginas": 300}}, "contra": {"a": {"ate": 1, "paginas": 300}, "b": {"ate": 1, "paginas": 300}}, "falta": 150, "travado": true},
+  {"nome": "um livro grosso vale mais que dois finos", "fator": 1, "quem": {"a": {"ate": 1, "paginas": 100}, "b": {"ate": 1, "paginas": 100}}, "contra": {"a": {"ate": 0.5, "paginas": 600}}, "falta": 100, "travado": true},
+  {"nome": "livro sem total de páginas não conta", "fator": 1, "quem": {"a": {"ate": 0.9}, "b": {"ate": 0.1, "paginas": 100}}, "contra": {"a": {"ate": 0.5, "paginas": 100}, "b": {"ate": 1}}, "falta": 40, "travado": true}
 ]

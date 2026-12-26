@@ -1,13 +1,14 @@
 import { cfg } from './cfg.js';
-import { placar, trava } from './conta.js';
+import { lidas, placar, semTotal, terminados, trava } from './conta.js';
 
 const banco = await import(cfg.projectId && location.search !== '?demo' ? './banco.js' : './demo.js');
 const $ = s => document.querySelector(s);
-const S = { eu: null, gente: [], regra: null };
+const S = { eu: null, gente: [], regra: null, aberto: new Set() };
 
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = (n, casas) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
-const livros = n => `${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${n >= 2 ? 'livros' : 'livro'}`;
+const conta = (n, um, varios) => `${num(n, 0)} ${n === 1 ? um : varios}`;
+const paginas = n => conta(n, 'página', 'páginas');
 const pct = n => `${num(n * 100, 1)}%`;
 const meu = () => S.gente.find(p => p.id === S.eu?.uid);
 
@@ -44,29 +45,60 @@ const pintaEstado = () => {
     $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>';
     return;
   }
-  const { quem, contra, falta, travado } = t;
+  const { quem, contra, meta, falta, travado } = t;
   const saldo = travado
-    ? `Faltam ${pct(falta)} de um livro para liberar.`
-    : `Sobram ${pct(-falta)} de um livro.`;
+    ? `Para liberar: ${paginas(Math.ceil(falta - 1e-6))}.`
+    : `De sobra: ${paginas(Math.floor(1e-6 - falta))}.`;
   $('#estado').innerHTML = `
     <h1 class="${travado ? 'travado' : 'livre'}">${esc(quem.nome)}: ${travado ? 'travado' : 'liberado'}</h1>
-    <p>${saldo} Precisa de ${num(S.regra.fator, 2)} × o total de ${esc(contra.nome)}.</p>`;
+    <p>${saldo} Precisa de ${num(Math.ceil(meta - 1e-6), 0)} no total, ${num(S.regra.fator, 2)} × as de ${esc(contra.nome)}.</p>`;
 };
+
+const livroDela = l => `
+  <li>
+    <span>${esc(l.titulo)}</span>
+    <small>${[
+      l.ate >= 1 ? 'terminado' : pct(l.ate),
+      l.paginas ? `${num(lidas(l), 0)} de ${paginas(l.paginas)}` : 'falta o total de páginas'
+    ].join(' · ')}</small>
+  </li>`;
+
+const estante = p => {
+  const lista = Object.values(p.livros).sort((a, b) => (a.ate >= 1) - (b.ate >= 1) || b.ate - a.ate);
+  return lista.length ? `<ul>${lista.map(livroDela).join('')}</ul>` : '<p>Nenhum livro ainda.</p>';
+};
+
+const detalhe = p => [
+  conta(terminados(p), 'livro terminado', 'livros terminados'),
+  p.atras >= 0.5 && `${paginas(p.atras)} atrás`,
+  semTotal(p) && `${conta(semTotal(p), 'livro', 'livros')} sem total de páginas, fora da conta`,
+  `atualizado ${ha(p.em)}${p.via === 'kindle' ? ' pelo Kindle' : ''}`
+].filter(Boolean).join(' · ');
 
 const pintaPlacar = () => {
   $('#placar').innerHTML = placar(S.gente).map(p => `
     <li>
-      <div class="topo"><span>${p.lugar}. <b>${esc(p.nome)}</b></span><span>${livros(p.total)}</span></div>
-      <div class="barra"><i style="width:${p.barra * 100}%"></i></div>
-      <small>${p.atras > 0 ? `${livros(p.atras)} atrás · ` : ''}atualizado ${ha(p.em)}${p.via === 'kindle' ? ' pelo Kindle' : ''}</small>
+      <details data-pessoa="${esc(p.id)}" ${S.aberto.has(p.id) ? 'open' : ''}>
+        <summary>
+          <span class="topo"><span>${p.lugar}. <b>${esc(p.nome)}</b></span><span>${paginas(p.total)}</span></span>
+          <span class="barra"><i style="width:${p.barra * 100}%"></i></span>
+          <small>${detalhe(p)}</small>
+        </summary>
+        ${estante(p)}
+      </details>
     </li>`).join('');
 };
 
-const inteiro = (nome, titulo, valor, max) =>
-  `<label>${titulo} <input name="${nome}" type="number" inputmode="numeric" min="${nome === 'total' ? 1 : 0}" max="${max}" step="1" value="${valor}"></label>`;
+$('#placar').addEventListener('toggle', ({ target: d }) => {
+  S.aberto[d.open ? 'add' : 'delete'](d.dataset.pessoa);
+}, true);
 
-const lugar = ({ ate = 0, paginas } = {}, comPagina = true) => `
-  ${comPagina ? inteiro('pagina', 'Página', paginas ? Math.round(ate * paginas) : '', paginas ?? 20000) + inteiro('total', 'Total', paginas ?? '', 20000) : ''}
+const inteiro = (nome, titulo, valor, max) =>
+  `<label>${titulo} <input name="${nome}" type="number" inputmode="numeric" min="${nome === 'total' ? 1 : 0}" max="${max}" step="1" value="${valor}" ${nome === 'total' ? 'required' : ''}></label>`;
+
+const lugar = ({ ate = 0, paginas } = {}) => `
+  ${inteiro('pagina', 'Página', paginas ? Math.round(ate * paginas) : '', paginas ?? 20000)}
+  ${inteiro('total', 'Total', paginas ?? '', 20000)}
   <label>% <input name="pct" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(ate * 100).toFixed(1)}" required></label>`;
 
 const acerta = ({ target: campo }) => {
@@ -80,13 +112,12 @@ const acerta = ({ target: campo }) => {
   } else if (total && f.pagina.value) {
     f.pct.value = +(pagina / total * 100).toFixed(1);
   }
-  f.total.setCustomValidity(f.pagina.value && !total ? 'Falta o total de páginas do livro.' : '');
   f.dataset.fonte = campo.name;
 };
 
 const lido = f => {
-  const paginas = f.total?.valueAsNumber || null;
-  const porPagina = paginas && f.pagina.value && f.dataset.fonte !== 'pct';
+  const paginas = f.total.valueAsNumber;
+  const porPagina = f.pagina.value && f.dataset.fonte !== 'pct';
   return { paginas, ate: porPagina ? f.pagina.valueAsNumber / paginas : f.pct.valueAsNumber / 100 };
 };
 
@@ -98,15 +129,19 @@ const pintaLivros = () => {
   $('#livros').innerHTML = abertos.map(([id, l]) => `
     <form class="livro" data-id="${esc(id)}">
       <b>${esc(l.titulo)}</b>
-      <div class="lugar">${lugar(l, id[0] !== 'k')}</div>
+      <div class="lugar">${lugar(l)}</div>
       <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
-      ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
+      ${l.paginas ? '' : '<small class="falta">Põe o total de páginas. Sem ele, este livro não conta.</small>'}
+      ${id[0] === 'k' ? '<small>O Kindle atualiza a % sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
       <form class="livro" data-id="${esc(id)}">
         <b>${esc(l.titulo)}</b>
+        ${l.paginas ? '' : `<div class="lugar">${lugar(l)}</div>
+        <button hidden>Salvar</button>
+        <small class="falta">Põe o total de páginas. Sem ele, este livro só conta como terminado.</small>`}
         <button class="leve" type="button" data-acao="volta">Voltar para lendo</button>
         <button class="leve" type="button" data-acao="tira">Tirar</button>
       </form>`).join('')}</details>` : '');
@@ -150,7 +185,7 @@ $('#novo').onsubmit = e => {
   const f = e.target;
   const { ate, paginas } = lido(f);
   tenta(async () => {
-    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), ate, ...(paginas && { paginas }) });
+    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), ate, paginas });
     f.titulo.value = '';
     novoLugar();
   });
@@ -164,10 +199,8 @@ $('#livros').onsubmit = e => {
   e.preventDefault();
   const { id } = e.target.dataset;
   const { ate, paginas } = lido(e.target);
-  const l = meu().livros[id];
-  const novo = paginas === (l.paginas ?? null) ? { ate } : { ate, paginas };
   document.activeElement.blur();
-  tenta(() => anda(id, novo));
+  tenta(() => anda(id, { ate, paginas }));
 };
 
 $('#livros').onclick = e => {
@@ -176,7 +209,10 @@ $('#livros').onclick = e => {
   const { id } = e.target.closest('form').dataset;
   const livro = meu().livros[id];
   e.target.blur();
-  if (acao === 'fim') tenta(() => anda(id, { ate: 1 }));
+  if (acao === 'fim') {
+    const total = e.target.form.total;
+    if (total.reportValidity()) tenta(() => anda(id, { ate: 1, paginas: total.valueAsNumber }));
+  }
   if (acao === 'volta') tenta(() => anda(id, { ate: 0.99 }));
   if (acao === 'tira' && confirm(`Tirar "${livro.titulo}"? O que foi lido nele deixa de contar.`)) {
     tenta(() => banco.tiraLivro(S.eu.uid, id));

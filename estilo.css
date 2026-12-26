@@ -51,9 +51,18 @@ small, #mudou { color: var(--fraco); font-size: .875rem; }
 
 #placar { list-style: none; margin: 0; padding: 0; }
 #placar li { padding: .75rem 0; border-top: 1px solid var(--linha); }
+#placar details { margin: 0; border: 0; padding: 0; }
+#placar summary { margin: 0; list-style: none; }
+#placar summary::-webkit-details-marker { display: none; }
+#placar summary small::after { content: ' · ver livros'; color: var(--cor); }
+#placar [open] summary small::after { content: ' · fechar'; }
+#placar ul { list-style: none; margin: .75rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--linha); }
+#placar ul li { display: grid; padding: .375rem 0; border: 0; overflow-wrap: anywhere; }
+#placar details p { margin: .75rem 0 0; color: var(--fraco); }
 .topo { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
 .topo > :first-child { min-width: 0; overflow-wrap: anywhere; }
-.barra { height: .5rem; margin: .375rem 0; border-radius: .25rem; background: var(--linha); }
+small.falta { color: var(--alerta); }
+.barra { display: block; height: .5rem; margin: .375rem 0; border-radius: .25rem; background: var(--linha); }
 .barra i { display: block; height: 100%; border-radius: inherit; background: var(--cor); }
 
 form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }

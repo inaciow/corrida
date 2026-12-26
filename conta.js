@@ -1,5 +1,9 @@
-export const total = pessoa =>
-  Object.values(pessoa?.livros ?? {}).reduce((soma, l) => soma + (l.ate ?? 0), 0);
+const soma = (pessoa, valor) => Object.values(pessoa?.livros ?? {}).reduce((s, l) => s + valor(l), 0);
+
+export const lidas = l => (l.ate ?? 0) * (l.paginas ?? 0);
+export const total = pessoa => soma(pessoa, lidas);
+export const terminados = pessoa => soma(pessoa, l => l.ate >= 1 ? 1 : 0);
+export const semTotal = pessoa => soma(pessoa, l => l.paginas ? 0 : 1);
 
 export const trava = (regra, gente) => {
   const quem = gente.find(p => p.id === regra?.quem);
@@ -7,7 +11,7 @@ export const trava = (regra, gente) => {
   if (!quem || !contra) return null;
   const meta = regra.fator * total(contra);
   const falta = meta - total(quem);
-  return { quem, contra, meta, falta, travado: falta > 1e-9 };
+  return { quem, contra, meta, falta, travado: falta > 1e-6 };
 };
 
 export const placar = gente => {

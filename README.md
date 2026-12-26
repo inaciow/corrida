@@ -12,13 +12,16 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 
 ## Como a conta funciona
 
-- Cada livro vale 1, seja qual for o tamanho. Quem leu dois livros inteiros e 30% de um terceiro tem 2,30.
-- O que já tinha sido lido antes de entrar na corrida também conta: o valor do livro é a porcentagem em que a pessoa está (`ate`).
-- Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
-- No site, página, total e porcentagem se atualizam entre si. O total fica em `paginas`, e a conta usa só `ate`.
+- O placar é em páginas: cada livro vale `ate × paginas`, a porcentagem lida vezes o total de páginas. Assim o Kindle, que só sabe a porcentagem, e o livro de papel contam igual.
+- Livro sem total de páginas não soma nada, e o site avisa. No livro que vem do Kindle, o total é posto uma vez, no site.
+- Livros terminados (`ate` = 1) aparecem no placar, mas não mexem na trava.
+- O que já tinha sido lido antes de entrar na corrida também conta.
+- Trava quando `páginas de quem trava < fator × páginas da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
+- No site, página, total e porcentagem se atualizam entre si.
+- Tocar no nome de alguém, no site ou no app, mostra os livros da pessoa.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
-A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
+A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Pessoa.java` com `Regra.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
 
 ## O que tem em cada lugar
 
@@ -73,7 +76,7 @@ O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/f
 
 Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
 
-- [ ] Escolher a regra no site
+- [ ] Pôr o total de páginas nos livros que ainda não têm
 - [ ] Atualizar o plugin no Kindle. O que está lá ainda manda um campo `de`, que ninguém mais usa; funciona do mesmo jeito
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
 - [ ] Instalar o app no celular e testar no aparelho

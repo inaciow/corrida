@@ -23,7 +23,7 @@ class Conta(unittest.TestCase):
             with self.subTest(c['nome']):
                 f = pc.falta(c['fator'], {'livros': c['quem']}, {'livros': c['contra']})
                 self.assertAlmostEqual(f, c['falta'])
-                self.assertEqual(f > 1e-9, c['travado'])
+                self.assertEqual(f > 1e-6, c['travado'])
 
 
 class Trava(unittest.TestCase):

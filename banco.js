@@ -9,7 +9,12 @@ const fs = getFirestore(app);
 const agora = () => ({ em: serverTimestamp(), via: 'site' });
 const data = d => ({ ...d, em: d.em?.toMillis() });
 
-export const entra = () => signInWithPopup(auth, new GoogleAuthProvider());
+const firefox = navigator.userAgent.includes('Firefox/');
+
+export const entra = async () => {
+  await signInWithPopup(auth, new GoogleAuthProvider());
+  if (!firefox) await navigator.storage?.persist?.();
+};
 export const sai = () => signOut(auth);
 
 export const liga = ({ conta, erro, dados }) => {
