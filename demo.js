@@ -4,7 +4,8 @@ const S = {
   gente: [
     { id: 'caio', nome: 'Caio', em: Date.now() - 2 * h, via: 'kindle', livros: {
       k1: { titulo: 'Jogos Vorazes', de: 0.28, ate: 0.61 },
-      m1: { titulo: 'Dom Casmurro', de: 0, ate: 1 }
+      m1: { titulo: 'Dom Casmurro', de: 0, ate: 1 },
+      m6: { titulo: 'Vidas Secas', de: 0, ate: 0.25, paginas: 176 }
     } },
     { id: 'ana', nome: 'Ana', em: Date.now() - 26 * h, via: 'site', livros: {
       m2: { titulo: 'A Hora da Estrela', de: 0, ate: 1 },

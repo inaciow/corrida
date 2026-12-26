@@ -15,6 +15,7 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 - Cada livro vale 1, seja qual for o tamanho. Quem leu dois livros inteiros e 30% de um terceiro tem 2,30.
 - Só conta o que foi lido depois da largada (`inicio`, em `cfg.js`). Cada livro guarda onde começou (`de`) e onde está (`ate`), e vale `ate - de`.
 - Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
+- No site dá para informar a página em vez da porcentagem. O total de páginas fica em `paginas`, e a conta continua usando só `de` e `ate`.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
 A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.

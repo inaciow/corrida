@@ -66,6 +66,12 @@ const pintaPlacar = () => {
     </li>`).join('');
 };
 
+const onde = l => l.paginas
+  ? `<label>Estou na página <span><input name="ate" type="number" inputmode="numeric" min="0" max="${l.paginas}" step="1" value="${Math.round(l.ate * l.paginas)}" required> de ${l.paginas}</span></label>`
+  : `<label>Estou em <span><input name="ate" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(l.ate * 100).toFixed(1)}" required> %</span></label>`;
+
+const marca = (l, parte) => l.paginas ? `da página ${Math.round(parte * l.paginas)}` : `de ${pct(parte)}`;
+
 const pintaLivros = () => {
   if ($('#livros').contains(document.activeElement)) return;
   const lista = Object.entries(meu()?.livros ?? {});
@@ -74,11 +80,13 @@ const pintaLivros = () => {
   $('#livros').innerHTML = abertos.map(([id, l]) => `
     <form class="livro" data-id="${esc(id)}">
       <b>${esc(l.titulo)}</b>
-      <label>Estou em <span><input name="ate" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(l.ate * 100).toFixed(1)}" required> %</span></label>
+      ${onde(l)}
       <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
-      ${l.de > 0 ? `<small>Conta a partir de ${pct(l.de)}.</small>` : ''}
+      ${id[0] === 'k' ? '' : `<button class="leve" type="button" data-acao="paginas">${l.paginas ? 'Mudar total' : 'Usar páginas'}</button>`}
+      ${l.paginas ? `<small>${pct(l.ate)} do livro.</small>` : ''}
+      ${l.de > 0 ? `<small>Conta a partir ${marca(l, l.de)}.</small>` : ''}
       ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
@@ -116,13 +124,36 @@ const anda = (id, ate) =>
 $('#google').onclick = () => tenta(banco.entra);
 for (const b of document.querySelectorAll('.sair')) b.onclick = () => tenta(banco.sai);
 
+const unidade = () => {
+  const f = $('#novo');
+  const paginas = f.paginas.valueAsNumber || null;
+  $('#unidade').textContent = paginas ? 'páginas' : '%';
+  f.de.max = paginas ?? 100;
+};
+$('#novo').paginas.oninput = unidade;
+
+const mudaTotal = (id, l) => {
+  const resposta = prompt('Quantas páginas o livro tem?', l.paginas ?? '');
+  if (resposta === null) return;
+  const paginas = Number(resposta);
+  if (!Number.isInteger(paginas) || paginas < 1 || paginas > 20000) return avisa('O total de páginas precisa ser um número inteiro.');
+  const escala = (l.paginas ?? paginas) / paginas;
+  tenta(() => banco.salvaLivro(S.eu.uid, id, {
+    paginas,
+    ate: Math.min(1, l.ate * escala),
+    de: Math.min(1, (l.de ?? 0) * escala)
+  }));
+};
+
 $('#novo').onsubmit = e => {
   e.preventDefault();
   const f = e.target;
-  const de = f.de.valueAsNumber / 100;
+  const paginas = f.paginas.valueAsNumber || null;
+  const de = f.de.valueAsNumber / (paginas ?? 100);
   tenta(async () => {
-    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de, ate: de });
+    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de, ate: de, ...(paginas && { paginas }) });
     f.reset();
+    unidade();
   });
 };
 
@@ -132,9 +163,10 @@ $('#livros').oninput = e => {
 
 $('#livros').onsubmit = e => {
   e.preventDefault();
-  const ate = e.target.ate.valueAsNumber / 100;
+  const { id } = e.target.dataset;
+  const ate = e.target.ate.valueAsNumber / (meu().livros[id].paginas ?? 100);
   document.activeElement.blur();
-  tenta(() => anda(e.target.dataset.id, ate));
+  tenta(() => anda(id, ate));
 };
 
 $('#livros').onclick = e => {
@@ -144,6 +176,7 @@ $('#livros').onclick = e => {
   const livro = meu().livros[id];
   e.target.blur();
   if (acao === 'fim') tenta(() => anda(id, 1));
+  if (acao === 'paginas') mudaTotal(id, livro);
   if (acao === 'volta') tenta(() => anda(id, 0.99));
   if (acao === 'tira' && confirm(`Tirar "${livro.titulo}"? O que foi lido nele deixa de contar.`)) {
     tenta(() => banco.tiraLivro(S.eu.uid, id));
