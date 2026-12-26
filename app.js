@@ -26,7 +26,7 @@ const avisa = texto => {
 };
 
 const mostra = tela => {
-  for (const id of ['entrar', 'app']) $(`#${id}`).hidden = id !== tela;
+  for (const id of ['carga', 'entrar', 'app']) $(`#${id}`).hidden = id !== tela;
 };
 
 const tenta = async acao => {
@@ -197,7 +197,7 @@ banco.liga({
     S.eu = eu;
     S.gente = [];
     S.regra = null;
-    if (!eu) mostra('entrar');
+    mostra(eu ? 'carga' : 'entrar');
   },
   erro: e => avisa(`Sem conexão com o placar: ${e.code}`),
   dados: novo => {

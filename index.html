@@ -6,11 +6,22 @@
   <meta name="color-scheme" content="light dark">
   <title>Corrida de leitura</title>
   <link rel="stylesheet" href="estilo.css">
+  <script>
+    const falhou = e => {
+      const aviso = document.querySelector('#aviso');
+      aviso.textContent = `O site falhou. Recarrega com Ctrl+Shift+R. (${e.message ?? e.reason?.message})`;
+      aviso.hidden = false;
+    };
+    addEventListener('error', falhou);
+    addEventListener('unhandledrejection', falhou);
+  </script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main>
     <p id="aviso" role="status" hidden></p>
+
+    <p id="carga">Carregando…</p>
 
     <section id="entrar" hidden>
       <h1>Corrida de leitura</h1>
