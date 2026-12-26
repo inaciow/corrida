@@ -1,7 +1,7 @@
 import { cfg, inicio } from './cfg.js';
 import { placar, trava } from './conta.js';
 
-const banco = await import(cfg.projectId ? './banco.js' : './demo.js');
+const banco = await import(cfg.projectId && location.search !== '?demo' ? './banco.js' : './demo.js');
 const $ = s => document.querySelector(s);
 const S = { eu: null, gente: [], regra: null };
 
@@ -66,11 +66,33 @@ const pintaPlacar = () => {
     </li>`).join('');
 };
 
-const onde = l => l.paginas
-  ? `<label>Estou na página <span><input name="ate" type="number" inputmode="numeric" min="0" max="${l.paginas}" step="1" value="${Math.round(l.ate * l.paginas)}" required> de ${l.paginas}</span></label>`
-  : `<label>Estou em <span><input name="ate" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(l.ate * 100).toFixed(1)}" required> %</span></label>`;
+const inteiro = (nome, titulo, valor, max) =>
+  `<label>${titulo} <input name="${nome}" type="number" inputmode="numeric" min="${nome === 'total' ? 1 : 0}" max="${max}" step="1" value="${valor}"></label>`;
 
-const marca = (l, parte) => l.paginas ? `da página ${Math.round(parte * l.paginas)}` : `de ${pct(parte)}`;
+const lugar = ({ ate = 0, paginas } = {}, comPagina = true) => `
+  ${comPagina ? inteiro('pagina', 'Página', paginas ? Math.round(ate * paginas) : '', paginas ?? 20000) + inteiro('total', 'Total', paginas ?? '', 20000) : ''}
+  <label>% <input name="pct" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(ate * 100).toFixed(1)}" required></label>`;
+
+const acerta = ({ target: campo }) => {
+  const f = campo.form;
+  if (!f?.pagina || !['pagina', 'total', 'pct'].includes(campo.name)) return;
+  const pagina = f.pagina.valueAsNumber;
+  const total = f.total.valueAsNumber;
+  f.pagina.max = total || 20000;
+  if (campo.name === 'pct') {
+    if (total && f.pct.value) f.pagina.value = Math.round(f.pct.valueAsNumber / 100 * total);
+  } else if (total && f.pagina.value) {
+    f.pct.value = +(pagina / total * 100).toFixed(1);
+  }
+  f.total.setCustomValidity(f.pagina.value && !total ? 'Falta o total de páginas do livro.' : '');
+  f.dataset.fonte = campo.name;
+};
+
+const lido = f => {
+  const paginas = f.total?.valueAsNumber || null;
+  const porPagina = paginas && f.pagina.value && f.dataset.fonte !== 'pct';
+  return { paginas, ate: porPagina ? f.pagina.valueAsNumber / paginas : f.pct.valueAsNumber / 100 };
+};
 
 const pintaLivros = () => {
   if ($('#livros').contains(document.activeElement)) return;
@@ -80,13 +102,11 @@ const pintaLivros = () => {
   $('#livros').innerHTML = abertos.map(([id, l]) => `
     <form class="livro" data-id="${esc(id)}">
       <b>${esc(l.titulo)}</b>
-      ${onde(l)}
+      <div class="lugar">${lugar(l, id[0] !== 'k')}</div>
       <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
-      ${id[0] === 'k' ? '' : `<button class="leve" type="button" data-acao="paginas">${l.paginas ? 'Mudar total' : 'Usar páginas'}</button>`}
-      ${l.paginas ? `<small>${pct(l.ate)} do livro.</small>` : ''}
-      ${l.de > 0 ? `<small>Conta a partir ${marca(l, l.de)}.</small>` : ''}
+      ${l.de > 0 ? `<small>Conta a partir de ${pct(l.de)}.</small>` : ''}
       ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
@@ -118,42 +138,27 @@ const pinta = () => {
   pintaRegra();
 };
 
-const anda = (id, ate) =>
-  banco.salvaLivro(S.eu.uid, id, Date.now() < inicio ? { ate, de: ate } : { ate });
+const anda = (id, novo) =>
+  banco.salvaLivro(S.eu.uid, id, Date.now() < inicio ? { ...novo, de: novo.ate } : novo);
 
 $('#google').onclick = () => tenta(banco.entra);
 for (const b of document.querySelectorAll('.sair')) b.onclick = () => tenta(banco.sai);
 
-const unidade = () => {
-  const f = $('#novo');
-  const paginas = f.paginas.valueAsNumber || null;
-  $('#unidade').textContent = paginas ? 'páginas' : '%';
-  f.de.max = paginas ?? 100;
+const novoLugar = () => {
+  $('#novo .lugar').innerHTML = lugar();
+  delete $('#novo').dataset.fonte;
 };
-$('#novo').paginas.oninput = unidade;
-
-const mudaTotal = (id, l) => {
-  const resposta = prompt('Quantas páginas o livro tem?', l.paginas ?? '');
-  if (resposta === null) return;
-  const paginas = Number(resposta);
-  if (!Number.isInteger(paginas) || paginas < 1 || paginas > 20000) return avisa('O total de páginas precisa ser um número inteiro.');
-  const escala = (l.paginas ?? paginas) / paginas;
-  tenta(() => banco.salvaLivro(S.eu.uid, id, {
-    paginas,
-    ate: Math.min(1, l.ate * escala),
-    de: Math.min(1, (l.de ?? 0) * escala)
-  }));
-};
+novoLugar();
+document.addEventListener('input', acerta);
 
 $('#novo').onsubmit = e => {
   e.preventDefault();
   const f = e.target;
-  const paginas = f.paginas.valueAsNumber || null;
-  const de = f.de.valueAsNumber / (paginas ?? 100);
+  const { ate, paginas } = lido(f);
   tenta(async () => {
-    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de, ate: de, ...(paginas && { paginas }) });
-    f.reset();
-    unidade();
+    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de: Date.now() < inicio ? ate : 0, ate, ...(paginas && { paginas }) });
+    f.titulo.value = '';
+    novoLugar();
   });
 };
 
@@ -164,9 +169,15 @@ $('#livros').oninput = e => {
 $('#livros').onsubmit = e => {
   e.preventDefault();
   const { id } = e.target.dataset;
-  const ate = e.target.ate.valueAsNumber / (meu().livros[id].paginas ?? 100);
+  const { ate, paginas } = lido(e.target);
+  const l = meu().livros[id];
+  const novo = { ate };
+  if (paginas !== (l.paginas ?? null)) {
+    novo.paginas = paginas;
+    if (paginas && l.paginas) novo.de = Math.min(1, (l.de ?? 0) * l.paginas / paginas);
+  }
   document.activeElement.blur();
-  tenta(() => anda(id, ate));
+  tenta(() => anda(id, novo));
 };
 
 $('#livros').onclick = e => {
@@ -175,9 +186,8 @@ $('#livros').onclick = e => {
   const { id } = e.target.closest('form').dataset;
   const livro = meu().livros[id];
   e.target.blur();
-  if (acao === 'fim') tenta(() => anda(id, 1));
-  if (acao === 'paginas') mudaTotal(id, livro);
-  if (acao === 'volta') tenta(() => anda(id, 0.99));
+  if (acao === 'fim') tenta(() => anda(id, { ate: 1 }));
+  if (acao === 'volta') tenta(() => anda(id, { ate: 0.99 }));
   if (acao === 'tira' && confirm(`Tirar "${livro.titulo}"? O que foi lido nele deixa de contar.`)) {
     tenta(() => banco.tiraLivro(S.eu.uid, id));
   }

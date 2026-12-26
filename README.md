@@ -13,9 +13,9 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 ## Como a conta funciona
 
 - Cada livro vale 1, seja qual for o tamanho. Quem leu dois livros inteiros e 30% de um terceiro tem 2,30.
-- Só conta o que foi lido depois da largada (`inicio`, em `cfg.js`). Cada livro guarda onde começou (`de`) e onde está (`ate`), e vale `ate - de`.
+- Só conta o que foi lido depois da largada (`inicio`, em `cfg.js`). Livro adicionado antes dela larga de onde estava; adicionado depois, conta desde o zero. Cada livro guarda onde começou (`de`) e onde está (`ate`), e vale `ate - de`.
 - Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
-- No site dá para informar a página em vez da porcentagem. O total de páginas fica em `paginas`, e a conta continua usando só `de` e `ate`.
+- No site, página, total e porcentagem se atualizam entre si. O total fica em `paginas`, e a conta continua usando só `de` e `ate`.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
 A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
@@ -28,7 +28,7 @@ A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta
 | `app.js` | desenha a tela e responde aos botões |
 | `conta.js` | total, placar e trava, sem nada de tela |
 | `banco.js` | login do Google e Firebase |
-| `demo.js` | dados de mentira, usados enquanto `cfg.js` está vazio |
+| `demo.js` | dados de mentira, usados com `?demo` ou com `cfg.js` vazio |
 | `cfg.js` | dados do projeto do Firebase e data da largada |
 | `firestore.rules` | quem pode ler e escrever o quê |
 | `kindle/corrida.koplugin` | plugin do KOReader que manda a porcentagem |
@@ -49,7 +49,7 @@ A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta
 python3 -m http.server
 ```
 
-Abre `http://localhost:8000`. Com `cfg.js` vazio, a página usa os dados de mentira, sem login. Não há build nem dependência para instalar.
+Abre `http://localhost:8000`. Com `?demo` no endereço, a página usa dados de mentira, sem login: <https://inaciow.github.io/corrida/?demo>. Não há build nem dependência para instalar.
 
 ## Testes
 
