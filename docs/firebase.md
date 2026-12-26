@@ -17,21 +17,25 @@ Os valores do `cfg.js` não são segredo. Quem protege os dados são as regras.
 
 No GitHub: Settings > Pages > Deploy from a branch > `main` / `(root)`. O site fica em <https://inaciow.github.io/corrida/>.
 
-## Convidar alguém
+## O primeiro convite
 
-No Firestore, cria um documento na coleção `convites`. O ID é o e-mail do Google da pessoa, em minúsculas. O documento pode ficar sem campos. Na próxima vez que ela abrir o site, o perfil é criado sozinho.
+Só quem tem convite entra, então o primeiro é feito à mão. No Firestore, aba **Dados**:
 
-Para tirar alguém, apaga o convite e o documento dela em `gente`.
+1. **Iniciar coleção**. ID da coleção: `convites`. Próxima.
+2. Em **ID do documento**, o teu e-mail do Google, em minúsculas.
+3. Apaga a linha de campo que aparece em branco e salva.
+
+Daí em diante, quem já entrou convida pelo site, em **Convidar**. O perfil da pessoa é criado quando ela entra.
+
+Para tirar alguém, apaga no Firestore o convite e o documento dela em `gente`.
 
 Depois que as duas pessoas da aposta entrarem uma vez, abre **Regra** no site e escolhe quem trava, com quem compara e o fator.
 
-## Ligar o Kindle e o PC
+## Aparelhos
 
-Cada aparelho tem uma conta só dele, que só mexe nos livros do dono.
+Em **Aparelhos**, no site, cada botão cria uma conta só daquele aparelho e entrega a configuração pronta. O aparelho lê o placar e só mexe nos livros do dono.
 
-1. **Authentication** > Usuários > Adicionar usuário: `kindle@corrida.local`, com uma senha longa. Repete com `pc@corrida.local`.
-2. No site, abre **Conta** e copia o teu código.
-3. No Firestore, na coleção `aparelhos`, cria um documento para cada um. O ID é o UID do aparelho (aparece na lista de usuários), com um campo de texto `dono` valendo o teu código.
+Para desligar um aparelho, apaga o documento dele em `aparelhos` e o usuário em **Authentication**.
 
 ## O que fica guardado
 

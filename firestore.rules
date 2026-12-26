@@ -23,6 +23,18 @@ service cloud.firestore {
         && d.em == request.time;
     }
 
+    match /convites/{email} {
+      allow create: if pessoa()
+        && email == email.lower()
+        && request.resource.data.keys().size() == 0;
+    }
+
+    match /aparelhos/{uid} {
+      allow create: if pessoa()
+        && request.resource.data.keys().hasOnly(['dono'])
+        && request.resource.data.dono == request.auth.uid;
+    }
+
     match /gente/{uid} {
       allow read: if pessoa() || aparelho();
       allow create: if pessoa() && uid == request.auth.uid && certo(request.resource.data);

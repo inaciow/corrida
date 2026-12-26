@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Corrida</string>
+    <string name="vigia">Percebe quando um app ou site da lista abre e, se a leitura estiver atrasada, fecha.</string>
+</resources>

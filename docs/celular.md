@@ -1,19 +1,44 @@
 # Celular
 
-Ainda não existe. Este é o ponto de partida.
+`android/` é um app sem nenhuma biblioteca de fora. Ele usa o serviço de acessibilidade do Android, que avisa quando um app da lista abre. Só nessa hora ele confere o placar, então nada fica consultando a internet em segundo plano.
 
-Falta travar no Android: Twitter, YouTube, Instagram, Pinterest e outros, tanto o app quanto o site.
+- **App da lista:** volta para a tela inicial.
+- **Site da lista:** abre o placar no lugar, no mesmo navegador.
+- Se a última conferência tem mais de 1 minuto, ele pergunta de novo ao Firebase. Sem internet, vale o último estado.
 
-O que já está pronto e serve aqui:
+Precisa do Android 10 ou mais novo.
 
-- a regra e o placar estão no Firebase, então o celular só precisa ler e fazer a mesma conta de `conta.js`;
-- `testes/casos.json` serve para testar a conta nova;
-- o acesso é igual ao do PC: uma conta `celular@corrida.local` e um documento em `aparelhos`.
+## Instalar
 
-Caminhos para comparar:
+Com a depuração USB ligada e o celular no cabo:
 
-| Caminho | A favor | Contra |
-|---|---|---|
-| App próprio com serviço de acessibilidade | bloqueia por app, sem outro serviço | é o que tem mais código, e o Android pode matar o serviço |
-| DNS com lista de bloqueio (NextDNS) | pega app e site | alguém precisa ligar e desligar a lista, e o PC nem sempre está ligado |
-| App de bloqueio pronto | nenhum código | precisa aceitar comando de fora |
+```
+cd android
+JAVA_HOME=~/Android/jdk ANDROID_HOME=~/Android/Sdk GRADLE_USER_HOME=~/Android/gradle ./gradlew assembleDebug
+~/Android/Sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+No celular:
+
+1. Abre o site no navegador, **Aparelhos** > **Ligar celular**. A configuração é copiada.
+2. No app Corrida, **Colar configuração**.
+3. **Ligar o serviço** e ativa o Corrida em acessibilidade. Se o Android recusar, abre as informações do app, menu de três pontos, **Permitir configurações restritas**, e tenta de novo.
+4. Marca os apps que travam. Twitter, YouTube, Instagram e Pinterest já vêm marcados.
+
+Enquanto estiver travado, não dá para desmarcar um app.
+
+## Arquivos
+
+| Arquivo | O que faz |
+|---|---|
+| `Vigia.java` | o serviço: percebe o app ou site e expulsa |
+| `Placar.java` | lê o Firebase e guarda o último estado |
+| `Conta.java` | a mesma conta do site e do PC |
+| `Sites.java` | lista de sites |
+| `Tela.java` | a tela do app |
+
+## Limites
+
+- O endereço é lido na barra do navegador. Funciona no Firefox e IronFox e no Chrome, Brave, Edge e Vivaldi. Se uma atualização mudar a barra, o bloqueio de sites para e o de apps continua. Os nomes estão no começo de `Vigia.java`.
+- Outros navegadores não são vistos. Dá para marcar o navegador inteiro na lista de apps.
+- Dá para desligar o serviço nas configurações. A trava atrapalha o impulso, não é um cofre.

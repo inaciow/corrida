@@ -13,7 +13,7 @@ Sem Wi-Fi, a leitura fica anotada e vai na próxima conexão. Assim o plugin nã
 1. Confere o estado do Kindle e faz backup de `koreader/settings/` e `koreader/plugins/`.
 2. Fecha o KOReader.
 3. Copia a pasta `corrida.koplugin` para `/mnt/us/koreader/plugins/`.
-4. Copia `kindle/corrida.exemplo.lua` para `/mnt/us/koreader/settings/corrida.lua` e preenche.
+4. No site, abre **Aparelhos** > **Ligar Kindle** e copia o `corrida.lua` baixado para `/mnt/us/koreader/settings/`.
 5. Abre o KOReader, abre um livro e usa **Corrida: mandar agora**.
 
 O mesmo plugin serve no KOReader do Android. Com o mesmo arquivo EPUB, os dois aparelhos contam como um livro só.

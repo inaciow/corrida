@@ -1,11 +1,11 @@
 #!/bin/sh
 set -e
+[ -n "$1" ] && install -m600 "$1" /etc/corrida.json
 cd "$(dirname "$0")"
 if [ ! -f /etc/corrida.json ]; then
-    echo "falta /etc/corrida.json, veja docs/pc.md"
+    echo "uso: sudo pc/instala ~/Downloads/corrida.json"
     exit 1
 fi
-chmod 600 /etc/corrida.json
 install -m755 corrida /usr/local/bin/corrida
 install -m644 corrida.service corrida.timer /etc/systemd/system/
 systemctl daemon-reload

@@ -1,6 +1,6 @@
 import { cfg } from './cfg.js';
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { deleteApp, initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { createUserWithEmailAndPassword, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import { collection, deleteField, doc, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const app = initializeApp(cfg);
@@ -43,6 +43,22 @@ export const salvaLivro = (uid, id, campos) =>
 
 export const tiraLivro = (uid, id) =>
   updateDoc(doc(fs, 'gente', uid), { [`livros.${id}`]: deleteField(), ...agora() });
+
+export const convida = email =>
+  setDoc(doc(fs, 'convites', email), {});
+
+export const novoAparelho = async dono => {
+  const lado = initializeApp(cfg, 'aparelho');
+  try {
+    const conta = { email: `${crypto.randomUUID()}@corrida.local`, senha: crypto.randomUUID() };
+    const { user } = await createUserWithEmailAndPassword(getAuth(lado), conta.email, conta.senha);
+    await setDoc(doc(fs, 'aparelhos', user.uid), { dono });
+    await signOut(getAuth(lado));
+    return conta;
+  } finally {
+    await deleteApp(lado);
+  }
+};
 
 export const salvaRegra = regra =>
   setDoc(doc(fs, 'regra', 'atual'), { ...regra, em: serverTimestamp() });

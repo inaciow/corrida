@@ -4,7 +4,7 @@ Um placar de leitura entre amigos com uma aposta: quem ficou para trás perde Yo
 
 ```
 Kindle (KOReader) ──┐
-                    ├──> Firebase ──> PC trava ou libera
+                    ├──> Firebase ──> PC e celular travam ou liberam
 site (à mão) ───────┘        └──────> site mostra o placar
 ```
 
@@ -17,7 +17,7 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 - Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
-A conta está escrita duas vezes, em `conta.js` (site) e em `pc/corrida` (PC). As duas passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda a outra.
+A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
 
 ## O que tem em cada lugar
 
@@ -32,6 +32,7 @@ A conta está escrita duas vezes, em `conta.js` (site) e em `pc/corrida` (PC). A
 | `firestore.rules` | quem pode ler e escrever o quê |
 | `kindle/corrida.koplugin` | plugin do KOReader que manda a porcentagem |
 | `pc/` | script que trava o PC e o timer que o chama |
+| `android/` | app que trava o celular |
 | `testes/` | testes de tudo isso |
 
 ## Guias
@@ -39,7 +40,7 @@ A conta está escrita duas vezes, em `conta.js` (site) e em `pc/corrida` (PC). A
 1. [Firebase e site](docs/firebase.md): fazer primeiro
 2. [PC](docs/pc.md)
 3. [Kindle](docs/kindle.md)
-4. [Celular](docs/celular.md): ainda não existe, só o plano
+4. [Celular](docs/celular.md)
 
 ## Mexer no site
 
@@ -54,6 +55,7 @@ Abre `http://localhost:8000`. Com `cfg.js` vazio, a página usa os dados de ment
 ```
 node --test testes/conta.test.mjs
 python3 -B testes/pc.py
+JAVA_HOME=~/Android/jdk python3 -B testes/celular.py
 ```
 
 O teste das regras, do plugin e da leitura do PC precisa do emulador do Firestore (um `.jar` do Google) e de Java 25:

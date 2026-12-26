@@ -81,4 +81,4 @@ form button:not(.leve), #google { background: var(--cor); border-color: var(--co
 
 details { margin-top: 1.5rem; border-top: 1px solid var(--linha); padding-top: .75rem; }
 summary { cursor: pointer; margin-bottom: .75rem; }
-code { overflow-wrap: anywhere; }
+.fila { display: flex; flex-wrap: wrap; gap: .75rem; }

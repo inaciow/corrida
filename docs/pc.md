@@ -18,15 +18,14 @@ A cada 15 minutos o systemd chama `corrida`, que lê o placar e trava ou libera.
 
 ## Instalar
 
-Depois de fazer o [Firebase](firebase.md):
+No site, abre **Aparelhos** > **Ligar PC**. Depois:
 
 ```
-sudo install -m600 pc/corrida.exemplo.json /etc/corrida.json
-sudoedit /etc/corrida.json
-sudo pc/instala
+sudo pc/instala ~/Downloads/corrida.json
+rm ~/Downloads/corrida.json
 ```
 
-`/etc/corrida.json` tem senha e não vai para o git.
+A configuração vai para `/etc/corrida.json`. Ela tem senha e não vai para o git. Depois de mudar o script, roda `sudo pc/instala` de novo, sem o arquivo.
 
 ## Usar
 

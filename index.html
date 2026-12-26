@@ -53,8 +53,26 @@
       </details>
 
       <details>
+        <summary>Convidar</summary>
+        <form id="convite">
+          <label>E-mail do Google <input name="email" type="email" required placeholder="nome@gmail.com"></label>
+          <button>Convidar</button>
+        </form>
+      </details>
+
+      <details>
+        <summary>Aparelhos</summary>
+        <p>Cada botão cria um acesso novo e entrega a configuração dele. Ela tem senha: não publica nem manda para ninguém.</p>
+        <p class="fila">
+          <button data-aparelho="kindle">Ligar Kindle</button>
+          <button data-aparelho="pc">Ligar PC</button>
+          <button data-aparelho="celular">Ligar celular</button>
+        </p>
+        <p id="feito" role="status"></p>
+      </details>
+
+      <details>
         <summary>Conta</summary>
-        <p>Código para ligar um aparelho: <code id="uid"></code></p>
         <button class="sair">Sair</button>
       </details>
     </div>

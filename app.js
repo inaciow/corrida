@@ -31,8 +31,8 @@ const mostra = tela => {
 
 const tenta = async acao => {
   try {
-    await acao();
     avisa('');
+    await acao();
   } catch (e) {
     avisa(`Não deu certo: ${e.code ?? e.message}`);
   }
@@ -101,7 +101,6 @@ const pinta = () => {
   pintaPlacar();
   pintaLivros();
   pintaRegra();
-  $('#uid').textContent = S.eu.uid;
 };
 
 const anda = (id, ate) =>
@@ -152,6 +151,54 @@ $('#regra').onsubmit = e => {
     por: meu().nome
   }));
 };
+
+$('#convite').onsubmit = e => {
+  e.preventDefault();
+  const email = e.target.email.value.trim().toLowerCase();
+  tenta(async () => {
+    await banco.convida(email);
+    e.target.reset();
+    avisa(`${email} já pode entrar no site.`);
+  });
+};
+
+const baixa = (nome, texto) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto]));
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+const entrega = {
+  kindle: c => {
+    const campos = { ...c, inicio: inicio.getFullYear() };
+    baixa('corrida.lua', `return {\n${Object.entries(campos).map(([k, v]) => `    ${k} = ${JSON.stringify(v)},\n`).join('')}}\n`);
+    return 'Baixou corrida.lua, que vai em koreader/settings.';
+  },
+  pc: c => {
+    baixa('corrida.json', JSON.stringify(c, null, 2) + '\n');
+    return 'Baixou corrida.json. Agora: sudo pc/instala ~/Downloads/corrida.json';
+  },
+  celular: async c => {
+    await navigator.clipboard.writeText(JSON.stringify(c));
+    return 'Copiado. Agora cola no app Corrida.';
+  }
+};
+
+for (const b of document.querySelectorAll('[data-aparelho]')) {
+  b.onclick = () => tenta(async () => {
+    b.disabled = true;
+    try {
+      const conta = await banco.novoAparelho(S.eu.uid);
+      $('#feito').textContent = await entrega[b.dataset.aparelho]({
+        chave: cfg.apiKey, projeto: cfg.projectId, ...conta, dono: S.eu.uid
+      });
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
 
 banco.liga({
   conta: eu => {

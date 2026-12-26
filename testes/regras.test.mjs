@@ -67,6 +67,18 @@ test('o aparelho só mexe nos livros do dono', async () => {
   assert.equal((await le(kindle, 'gente/u2')).status, 200);
 });
 
+test('quem já entrou convida e liga aparelhos só para si', async () => {
+  assert.equal(await grava(eu, 'convites/novo@x.com', {}), 200);
+  assert.equal(await grava(eu, 'convites/Maiuscula@x.com', {}), 403);
+  assert.equal(await grava(eu, 'convites/cheio@x.com', { a: 'b' }), 403);
+  assert.equal((await le(eu, 'convites/novo@x.com')).status, 403);
+  assert.equal(await grava(ana, 'aparelhos/k2', { dono: 'u2' }), 200);
+  assert.equal(await grava(ana, 'aparelhos/k3', { dono: 'u1' }), 403);
+  assert.equal(await grava(ana, 'aparelhos/k1', { dono: 'u2' }), 403);
+  assert.equal(await grava(kindle, 'convites/z@x.com', {}), 403);
+  assert.equal(await grava(kindle, 'aparelhos/k4', { dono: 'u1' }), 403);
+});
+
 test('a regra tem limites', async () => {
   const regra = { quem: 'u1', contra: 'u2', fator: 0.67, por: 'Ana' };
   assert.equal(await grava(ana, 'regra/atual', regra), 200);
