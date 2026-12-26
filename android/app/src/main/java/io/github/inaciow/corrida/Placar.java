@@ -12,9 +12,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Set;
 
 final class Placar {
@@ -91,17 +89,17 @@ final class Placar {
             .apply();
     }
 
-    private static double[][] livros(String banco, String token, String id) throws IOException, JSONException {
+    private static double[] livros(String banco, String token, String id) throws IOException, JSONException {
         JSONObject todos = pede(banco + "gente/" + id, token, null)
             .getJSONObject("fields").getJSONObject("livros").getJSONObject("mapValue").optJSONObject("fields");
-        List<double[]> lista = new ArrayList<>();
-        if (todos != null) {
-            for (Iterator<String> i = todos.keys(); i.hasNext(); ) {
-                JSONObject l = todos.getJSONObject(i.next()).getJSONObject("mapValue").getJSONObject("fields");
-                lista.add(new double[] {numero(l, "de"), numero(l, "ate")});
-            }
+        if (todos == null) return new double[0];
+        double[] lista = new double[todos.length()];
+        int n = 0;
+        for (Iterator<String> i = todos.keys(); i.hasNext(); ) {
+            JSONObject l = todos.getJSONObject(i.next()).getJSONObject("mapValue").getJSONObject("fields");
+            lista[n++] = numero(l, "ate");
         }
-        return lista.toArray(new double[0][]);
+        return lista;
     }
 
     private static double numero(JSONObject campos, String nome) {

@@ -17,7 +17,7 @@ def roda(*args):
 
 
 def livros(d):
-    return ','.join(f"{l.get('de', 0)}:{l['ate']}" for l in d.values())
+    return ','.join(str(l['ate']) for l in d.values())
 
 
 class Celular(unittest.TestCase):

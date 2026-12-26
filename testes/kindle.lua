@@ -1,4 +1,4 @@
-local pasta, base, token, ano, pct = arg[1], arg[2], arg[3], arg[4], tonumber(arg[5])
+local pasta, base, token, pct = arg[1], arg[2], arg[3], tonumber(arg[4])
 
 local function modulo(nome, valor) package.preload[nome] = function() return valor end end
 
@@ -34,7 +34,7 @@ function http.request(p)
     pedidos = pedidos + 1
     if p.url:find("signInWithPassword", 1, true) then
         p.sink("{}")
-        return 1, 200, { date = "Fri, 01 Jan " .. ano .. " 12:00:00 GMT" }
+        return 1, 200, {}
     end
     local arq = os.tmpname()
     local f = io.open(arq, "w")

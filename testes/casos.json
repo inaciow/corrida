@@ -1,9 +1,8 @@
 [
-  { "nome": "ninguém leu", "fator": 0.67, "quem": {}, "contra": {}, "falta": 0, "travado": false },
-  { "nome": "só a outra pessoa leu", "fator": 0.67, "quem": {}, "contra": { "a": { "de": 0, "ate": 1 } }, "falta": 0.67, "travado": true },
-  { "nome": "no limite não trava", "fator": 0.5, "quem": { "a": { "de": 0, "ate": 0.5 } }, "contra": { "a": { "de": 0, "ate": 1 } }, "falta": 0, "travado": false },
-  { "nome": "o que veio antes da largada não conta", "fator": 1, "quem": { "a": { "de": 0.28, "ate": 0.38 } }, "contra": { "a": { "de": 0, "ate": 0.2 } }, "falta": 0.1, "travado": true },
-  { "nome": "livro sem começo parte do zero", "fator": 1, "quem": { "a": { "ate": 0.3 } }, "contra": { "a": { "de": 0, "ate": 0.2 } }, "falta": -0.1, "travado": false },
-  { "nome": "voltar antes do começo não vira dívida", "fator": 1, "quem": { "a": { "de": 0.5, "ate": 0.1 }, "b": { "de": 0, "ate": 0.3 } }, "contra": { "a": { "de": 0, "ate": 0.2 } }, "falta": -0.1, "travado": false },
-  { "nome": "soma vários livros", "fator": 0.75, "quem": { "a": { "de": 0, "ate": 1 } }, "contra": { "a": { "de": 0, "ate": 1 }, "b": { "de": 0, "ate": 1 } }, "falta": 0.5, "travado": true }
+  {"nome": "ninguém leu", "fator": 0.67, "quem": {}, "contra": {}, "falta": 0, "travado": false},
+  {"nome": "só a outra pessoa leu", "fator": 0.67, "quem": {}, "contra": {"a": {"ate": 1}}, "falta": 0.67, "travado": true},
+  {"nome": "no limite não trava", "fator": 0.5, "quem": {"a": {"ate": 0.5}}, "contra": {"a": {"ate": 1}}, "falta": 0, "travado": false},
+  {"nome": "na frente sobra", "fator": 1, "quem": {"a": {"ate": 0.3}}, "contra": {"a": {"ate": 0.2}}, "falta": -0.1, "travado": false},
+  {"nome": "soma vários livros", "fator": 0.75, "quem": {"a": {"ate": 1}}, "contra": {"a": {"ate": 1}, "b": {"ate": 1}}, "falta": 0.5, "travado": true},
+  {"nome": "livros pela metade também somam", "fator": 1, "quem": {"a": {"ate": 0.3}}, "contra": {"a": {"ate": 0.6}, "b": {"ate": 0.4}}, "falta": 0.7, "travado": true}
 ]

@@ -60,7 +60,7 @@ def busca(cfg):
 
 
 def total(pessoa):
-    return sum(max(0, l.get('ate', 0) - l.get('de', 0)) for l in pessoa.get('livros', {}).values())
+    return sum(l.get('ate', 0) for l in pessoa.get('livros', {}).values())
 
 
 def falta(fator, quem, contra):

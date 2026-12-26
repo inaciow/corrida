@@ -1,6 +1,5 @@
 export const total = pessoa =>
-  Object.values(pessoa?.livros ?? {})
-    .reduce((soma, l) => soma + Math.max(0, (l.ate ?? 0) - (l.de ?? 0)), 0);
+  Object.values(pessoa?.livros ?? {}).reduce((soma, l) => soma + (l.ate ?? 0), 0);
 
 export const trava = (regra, gente) => {
   const quem = gente.find(p => p.id === regra?.quem);

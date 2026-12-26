@@ -1,4 +1,4 @@
-import { cfg, inicio } from './cfg.js';
+import { cfg } from './cfg.js';
 import { placar, trava } from './conta.js';
 
 const banco = await import(cfg.projectId && location.search !== '?demo' ? './banco.js' : './demo.js');
@@ -40,11 +40,8 @@ const tenta = async acao => {
 
 const pintaEstado = () => {
   const t = trava(S.regra, S.gente);
-  const espera = Date.now() < inicio
-    ? `<p>A corrida começa em ${inicio.toLocaleDateString('pt-BR')}. O que for lido até lá não entra no total.</p>`
-    : '';
   if (!t) {
-    $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>' + espera;
+    $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>';
     return;
   }
   const { quem, contra, falta, travado } = t;
@@ -53,8 +50,7 @@ const pintaEstado = () => {
     : `Sobram ${pct(-falta)} de um livro.`;
   $('#estado').innerHTML = `
     <h1 class="${travado ? 'travado' : 'livre'}">${esc(quem.nome)}: ${travado ? 'travado' : 'liberado'}</h1>
-    <p>${saldo} Precisa de ${num(S.regra.fator, 2)} × o total de ${esc(contra.nome)}.</p>
-    ${espera}`;
+    <p>${saldo} Precisa de ${num(S.regra.fator, 2)} × o total de ${esc(contra.nome)}.</p>`;
 };
 
 const pintaPlacar = () => {
@@ -106,7 +102,6 @@ const pintaLivros = () => {
       <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
-      ${l.de > 0 ? `<small>Conta a partir de ${pct(l.de)}.</small>` : ''}
       ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
@@ -138,8 +133,7 @@ const pinta = () => {
   pintaRegra();
 };
 
-const anda = (id, novo) =>
-  banco.salvaLivro(S.eu.uid, id, Date.now() < inicio ? { ...novo, de: novo.ate } : novo);
+const anda = (id, novo) => banco.salvaLivro(S.eu.uid, id, novo);
 
 $('#google').onclick = () => tenta(banco.entra);
 for (const b of document.querySelectorAll('.sair')) b.onclick = () => tenta(banco.sai);
@@ -156,7 +150,7 @@ $('#novo').onsubmit = e => {
   const f = e.target;
   const { ate, paginas } = lido(f);
   tenta(async () => {
-    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de: Date.now() < inicio ? ate : 0, ate, ...(paginas && { paginas }) });
+    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), ate, ...(paginas && { paginas }) });
     f.titulo.value = '';
     novoLugar();
   });
@@ -171,11 +165,7 @@ $('#livros').onsubmit = e => {
   const { id } = e.target.dataset;
   const { ate, paginas } = lido(e.target);
   const l = meu().livros[id];
-  const novo = { ate };
-  if (paginas !== (l.paginas ?? null)) {
-    novo.paginas = paginas;
-    if (paginas && l.paginas) novo.de = Math.min(1, (l.de ?? 0) * l.paginas / paginas);
-  }
+  const novo = paginas === (l.paginas ?? null) ? { ate } : { ate, paginas };
   document.activeElement.blur();
   tenta(() => anda(id, novo));
 };
@@ -216,8 +206,7 @@ const baixa = (nome, texto) => {
 
 const entrega = {
   kindle: c => {
-    const campos = { ...c, inicio: inicio.getFullYear() };
-    baixa('corrida.lua', `return {\n${Object.entries(campos).map(([k, v]) => `    ${k} = ${JSON.stringify(v)},\n`).join('')}}\n`);
+    baixa('corrida.lua', `return {\n${Object.entries(c).map(([k, v]) => `    ${k} = ${JSON.stringify(v)},\n`).join('')}}\n`);
     return 'Baixou corrida.lua, que vai em koreader/settings.';
   },
   pc: c => {
@@ -225,8 +214,13 @@ const entrega = {
     return 'Baixou corrida.json. Agora: sudo pc/instala ~/Downloads/corrida.json';
   },
   celular: async c => {
-    await navigator.clipboard.writeText(JSON.stringify(c));
-    return 'Copiado. Agora cola no app Corrida.';
+    const texto = JSON.stringify(c);
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      prompt('Copia tudo isto e cola no app Corrida:', texto);
+    }
+    return 'Copiado. Agora toca em Colar configuração, no app Corrida.';
   }
 };
 

@@ -37,7 +37,7 @@ Para desligar um aparelho, apaga o documento dele em `aparelhos` e o usuário em
 aparelhos/{uid}       dono
 regra/atual           quem, contra, fator, por, em
 gente/{uid}           nome, em, via, livros
-  livros.{id}         titulo, de, ate   (de 0 a 1), paginas (opcional)
+  livros.{id}         titulo, ate (de 0 a 1), paginas (opcional)
 ```
 
 Livro que veio do Kindle tem ID começando com `k`; livro adicionado no site, com `m`.

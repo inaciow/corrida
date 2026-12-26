@@ -12,10 +12,8 @@ public class Celular {
         }
     }
 
-    static double[][] livros(String t) {
-        if (t.isEmpty()) return new double[0][];
-        return Arrays.stream(t.split(","))
-            .map(l -> Arrays.stream(l.split(":")).mapToDouble(Double::parseDouble).toArray())
-            .toArray(double[][]::new);
+    static double[] livros(String t) {
+        if (t.isEmpty()) return new double[0];
+        return Arrays.stream(t.split(",")).mapToDouble(Double::parseDouble).toArray();
     }
 }

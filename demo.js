@@ -3,17 +3,17 @@ const eu = { uid: 'caio', email: 'demo@exemplo.com' };
 const S = {
   gente: [
     { id: 'caio', nome: 'Caio', em: Date.now() - 2 * h, via: 'kindle', livros: {
-      k1: { titulo: 'Jogos Vorazes', de: 0.28, ate: 0.61 },
-      m1: { titulo: 'Dom Casmurro', de: 0, ate: 1 },
-      m6: { titulo: 'Vidas Secas', de: 0, ate: 0.25, paginas: 176 }
+      k1: { titulo: 'Jogos Vorazes', ate: 0.61 },
+      m1: { titulo: 'Dom Casmurro', ate: 1 },
+      m6: { titulo: 'Vidas Secas', ate: 0.25, paginas: 176 }
     } },
     { id: 'ana', nome: 'Ana', em: Date.now() - 26 * h, via: 'site', livros: {
-      m2: { titulo: 'A Hora da Estrela', de: 0, ate: 1 },
-      m3: { titulo: 'Torto Arado', de: 0, ate: 0.9 },
-      m4: { titulo: 'Ensaio sobre a Cegueira', de: 0, ate: 0.35 }
+      m2: { titulo: 'A Hora da Estrela', ate: 1 },
+      m3: { titulo: 'Torto Arado', ate: 0.9 },
+      m4: { titulo: 'Ensaio sobre a Cegueira', ate: 0.35 }
     } },
     { id: 'bia', nome: 'Bia', em: Date.now() - 24 * 9 * h, via: 'site', livros: {
-      m5: { titulo: 'O Alienista', de: 0, ate: 0.4 }
+      m5: { titulo: 'O Alienista', ate: 0.4 }
     } }
   ],
   regra: { quem: 'caio', contra: 'ana', fator: 0.67, por: 'Ana', em: Date.now() - 50 * h }

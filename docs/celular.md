@@ -18,6 +18,13 @@ JAVA_HOME=~/Android/jdk ANDROID_HOME=~/Android/Sdk GRADLE_USER_HOME=~/Android/gr
 ~/Android/Sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Sem cabo, dá para mandar o APK para o celular e abrir. No Brasil o Android costuma barrar, por dois motivos:
+
+- **Desenvolvedor não verificado:** nas opções do desenvolvedor, liga a instalação de apps de desenvolvedores não verificados. O Android faz esperar 24 horas, uma vez só.
+- **Play Protect:** pode bloquear app de fora que usa acessibilidade. Pausa a verificação na Play Store só durante a instalação e liga de novo logo depois.
+
+O APK precisa sair sempre do mesmo computador, porque a assinatura é a chave de teste dele (`~/.android/debug.keystore`). De outro, o Android pede para desinstalar antes.
+
 No celular:
 
 1. Abre o site no navegador, **Aparelhos** > **Ligar celular**. A configuração é copiada.

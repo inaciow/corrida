@@ -18,6 +18,6 @@ for (const c of JSON.parse(readFileSync(new URL('casos.json', import.meta.url)))
 test('sem regra não há trava', () => assert.equal(trava(null, []), null));
 
 test('placar com empate', () => {
-  const p = (id, ate) => ({ id, nome: id, livros: { a: { de: 0, ate } } });
+  const p = (id, ate) => ({ id, nome: id, livros: { a: { ate } } });
   assert.deepEqual(placar([p('a', 0.2), p('b', 0.5), p('c', 0.5)]).map(x => [x.id, x.lugar]), [['b', 1], ['c', 1], ['a', 3]]);
 });

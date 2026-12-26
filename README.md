@@ -13,9 +13,9 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 ## Como a conta funciona
 
 - Cada livro vale 1, seja qual for o tamanho. Quem leu dois livros inteiros e 30% de um terceiro tem 2,30.
-- Só conta o que foi lido depois da largada (`inicio`, em `cfg.js`). Livro adicionado antes dela larga de onde estava; adicionado depois, conta desde o zero. Cada livro guarda onde começou (`de`) e onde está (`ate`), e vale `ate - de`.
+- O que já tinha sido lido antes de entrar na corrida também conta: o valor do livro é a porcentagem em que a pessoa está (`ate`).
 - Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
-- No site, página, total e porcentagem se atualizam entre si. O total fica em `paginas`, e a conta continua usando só `de` e `ate`.
+- No site, página, total e porcentagem se atualizam entre si. O total fica em `paginas`, e a conta usa só `ate`.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
 A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
@@ -29,7 +29,7 @@ A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta
 | `conta.js` | total, placar e trava, sem nada de tela |
 | `banco.js` | login do Google e Firebase |
 | `demo.js` | dados de mentira, usados com `?demo` ou com `cfg.js` vazio |
-| `cfg.js` | dados do projeto do Firebase e data da largada |
+| `cfg.js` | dados do projeto do Firebase |
 | `firestore.rules` | quem pode ler e escrever o quê |
 | `kindle/corrida.koplugin` | plugin do KOReader que manda a porcentagem |
 | `pc/` | script que trava o PC e o timer que o chama |
@@ -72,7 +72,7 @@ O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/f
 
 Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
 
-- [ ] A outra pessoa da aposta entrar no site e alguém escolher a regra
-- [ ] Mandar a posição do Kindle no dia 31/12, para marcar a largada
+- [ ] Escolher a regra no site
+- [ ] Atualizar o plugin no Kindle. O que está lá ainda manda um campo `de`, que ninguém mais usa; funciona do mesmo jeito
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
 - [ ] Instalar o app no celular e testar no aparelho

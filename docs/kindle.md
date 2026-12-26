@@ -20,8 +20,6 @@ O mesmo plugin serve no KOReader do Android. Com o mesmo arquivo EPUB, os dois a
 
 ## Bom saber
 
-- Antes da largada, cada envio move também o começo do livro. É assim que o que foi lido em 2026 não conta. Por isso vale mandar uma vez no dia 31/12.
-- O ano vem da resposta do Google, não do relógio do Kindle, que já voltou para 2021 uma vez.
 - Vale a última posição. Voltar páginas diminui o total, e reabrir do começo um livro terminado faz ele deixar de contar.
 - Muito livro acaba antes de 100%, por causa das páginas finais. Nesse caso, usa **Terminei** no site.
 - Não adiciona no site um livro que vem do Kindle, senão ele conta duas vezes.

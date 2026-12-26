@@ -60,7 +60,7 @@ function Corrida:pede(url, corpo, token)
     local texto = JSON.encode(corpo)
     local saida = {}
     socketutil:set_timeout(4, 8)
-    local cod, cab = socket.skip(1, http.request{
+    local cod = socket.skip(1, http.request{
         url = url,
         method = "POST",
         headers = {
@@ -76,10 +76,10 @@ function Corrida:pede(url, corpo, token)
         logger.warn("Corrida:", cod, table.concat(saida))
         return nil, cod
     end
-    return JSON.decode(table.concat(saida)), cab
+    return JSON.decode(table.concat(saida))
 end
 
-function Corrida:pacote(antes)
+function Corrida:pacote()
     local banco = BANCO:format(self.cfg.projeto)
     local livros, mascara = {}, { "via" }
     for id, l in pairs(self.fila:readSetting("livros", {})) do
@@ -87,7 +87,6 @@ function Corrida:pacote(antes)
             titulo = { stringValue = l.titulo },
             ate = { doubleValue = l.ate },
         }
-        if antes then campos.de = { doubleValue = l.ate } end
         for campo in pairs(campos) do
             table.insert(mascara, "livros." .. id .. "." .. campo)
         end
@@ -114,16 +113,14 @@ function Corrida:manda()
     local livros = self.fila:readSetting("livros", {})
     if not next(livros) then return true end
 
-    local conta, cab = self:pede(LOGIN .. self.cfg.chave, {
+    local conta, falha = self:pede(LOGIN .. self.cfg.chave, {
         email = self.cfg.email,
         password = self.cfg.senha,
         returnSecureToken = true,
     })
-    if not conta then return false, cab end
+    if not conta then return false, falha end
 
-    local ano = tonumber((cab.date or ""):match("%d%d%d%d"))
-    if not ano then return false, "sem data do servidor" end
-    local url, corpo = self:pacote(ano < self.cfg.inicio)
+    local url, corpo = self:pacote()
     local ok, erro = self:pede(url, corpo, conta.idToken)
     if not ok then return false, erro end
 
