@@ -40,8 +40,11 @@ const tenta = async acao => {
 
 const pintaEstado = () => {
   const t = trava(S.regra, S.gente);
+  const espera = Date.now() < inicio
+    ? `<p>A corrida começa em ${inicio.toLocaleDateString('pt-BR')}. O que for lido até lá não entra no total.</p>`
+    : '';
   if (!t) {
-    $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>';
+    $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>' + espera;
     return;
   }
   const { quem, contra, falta, travado } = t;
@@ -51,7 +54,7 @@ const pintaEstado = () => {
   $('#estado').innerHTML = `
     <h1 class="${travado ? 'travado' : 'livre'}">${esc(quem.nome)}: ${travado ? 'travado' : 'liberado'}</h1>
     <p>${saldo} Precisa de ${num(S.regra.fator, 2)} × o total de ${esc(contra.nome)}.</p>
-    ${Date.now() < inicio ? `<p>A corrida começa em ${inicio.toLocaleDateString('pt-BR')}. Até lá, nada conta.</p>` : ''}`;
+    ${espera}`;
 };
 
 const pintaPlacar = () => {
@@ -75,6 +78,7 @@ const pintaLivros = () => {
       <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
+      ${l.de > 0 ? `<small>Conta a partir de ${pct(l.de)}.</small>` : ''}
       ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
