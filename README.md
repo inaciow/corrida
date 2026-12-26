@@ -29,6 +29,7 @@ A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Conta
 | `conta.js` | total, placar e trava, sem nada de tela |
 | `banco.js` | login do Google e Firebase |
 | `demo.js` | dados de mentira, usados com `?demo` ou com `cfg.js` vazio |
+| `sw.js` | faz o navegador sempre buscar a versão nova do site |
 | `cfg.js` | dados do projeto do Firebase |
 | `firestore.rules` | quem pode ler e escrever o quê |
 | `kindle/corrida.koplugin` | plugin do KOReader que manda a porcentagem |

@@ -33,8 +33,8 @@ class Celular(unittest.TestCase):
                 self.assertEqual(trava == 'true', c['travado'])
 
     def test_sites(self):
-        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'X.com/home']
-        nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', 'inaciow.github.io/corrida']
+        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar']
+        nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', ' wikipedia.org. Pesquisar ou digitar endereço', 'inaciow.github.io/corrida']
         self.assertEqual(roda('site', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
 
 

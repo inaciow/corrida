@@ -24,9 +24,12 @@ public class Vigia extends AccessibilityService {
     private static final Set<String> CHROMES = Set.of(
         "com.android.chrome", "com.brave.browser", "com.microsoft.emmx", "com.vivaldi.browser");
     private static final Set<String> FIREFOXES = Set.of(
-        "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.ironfoxoss.ironfox");
+        "org.mozilla.fennec_fdroid", "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix",
+        "org.ironfoxoss.ironfox");
     private static final String BARRA_FIREFOX = "ADDRESSBAR_URL_BOX";
+    private static final String BARRA_ANTIGA = ":id/mozac_browser_toolbar_url_view";
     private static final long VALIDADE = 60_000;
+    private static final long VALIDADE_TRAVADO = 3_000;
     private static final long PAUSA = 2_000;
 
     private final ExecutorService fila = Executors.newSingleThreadExecutor();
@@ -62,8 +65,9 @@ public class Vigia extends AccessibilityService {
         String pacote = e.getPackageName().toString();
         boolean abriu = e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         if (!(abriu && apps.contains(pacote)) && !emSiteProibido(pacote)) return;
-        if (placar.travado()) expulsa(pacote);
-        if (placar.idade() > VALIDADE) busca(pacote);
+        boolean travado = placar.travado();
+        if (travado) expulsa(pacote);
+        if (placar.idade() > (travado ? VALIDADE_TRAVADO : VALIDADE)) busca(pacote);
     }
 
     private void busca(String pacote) {
@@ -124,7 +128,8 @@ public class Vigia extends AccessibilityService {
         nos.add(raiz);
         for (int i = 0; i < 400 && !nos.isEmpty(); i++) {
             AccessibilityNodeInfo no = nos.poll();
-            if (BARRA_FIREFOX.equals(no.getViewIdResourceName())) return algumProibido(no);
+            String id = String.valueOf(no.getViewIdResourceName());
+            if (id.equals(BARRA_FIREFOX) || id.endsWith(BARRA_ANTIGA)) return algumProibido(no);
             if ("android.webkit.WebView".contentEquals(String.valueOf(no.getClassName()))) continue;
             for (int f = 0; f < no.getChildCount(); f++) {
                 AccessibilityNodeInfo filho = no.getChild(f);
@@ -144,7 +149,7 @@ public class Vigia extends AccessibilityService {
     }
 
     private static boolean proibido(AccessibilityNodeInfo no) {
-        return Sites.proibido(texto(no.getText())) || Sites.proibido(texto(no.getContentDescription()));
+        return Sites.algum(texto(no.getText())) || Sites.algum(texto(no.getContentDescription()));
     }
 
     private static String texto(CharSequence t) {

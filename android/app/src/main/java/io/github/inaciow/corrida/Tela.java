@@ -110,7 +110,9 @@ public class Tela extends Activity {
             try {
                 placar.atualiza();
             } catch (Exception e) {
-                resultado = "Sem resposta do placar: " + e.getMessage();
+                resultado = String.valueOf(e.getMessage()).equals("resposta 404")
+                    ? "Falta escolher a regra no site."
+                    : "Sem resposta do placar: " + e.getMessage();
             }
             String novo = resultado;
             runOnUiThread(() -> {

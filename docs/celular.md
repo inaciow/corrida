@@ -4,7 +4,7 @@
 
 - **App da lista:** volta para a tela inicial.
 - **Site da lista:** abre o placar no lugar, no mesmo navegador.
-- Se a última conferência tem mais de 1 minuto, ele pergunta de novo ao Firebase. Sem internet, vale o último estado.
+- Travado, ele pergunta ao Firebase toda vez que tu tenta abrir algo da lista, e avisa quando liberou. Liberado, pergunta no máximo uma vez por minuto. Sem internet, vale o último estado.
 
 Precisa do Android 10 ou mais novo.
 
@@ -46,6 +46,6 @@ Enquanto estiver travado, não dá para desmarcar um app.
 
 ## Limites
 
-- O endereço é lido na barra do navegador. Funciona no Firefox e IronFox e no Chrome, Brave, Edge e Vivaldi. Se uma atualização mudar a barra, o bloqueio de sites para e o de apps continua. Os nomes estão no começo de `Vigia.java`.
+- O endereço é lido na barra do navegador. Funciona no Fennec, Firefox e IronFox e no Chrome, Brave, Edge e Vivaldi. Se uma atualização mudar a barra, o bloqueio de sites para e o de apps continua. Os nomes estão no começo de `Vigia.java`.
 - Outros navegadores não são vistos. Dá para marcar o navegador inteiro na lista de apps.
 - Dá para desligar o serviço nas configurações. A trava atrapalha o impulso, não é um cofre.

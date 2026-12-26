@@ -11,6 +11,14 @@ final class Sites {
         "pinterest.com", "pinterest.com.br", "pin.it"
     );
 
+    static boolean algum(String texto) {
+        if (texto == null) return false;
+        for (String parte : texto.trim().split("\\s+")) {
+            if (proibido(parte.replaceFirst("[.,]+$", ""))) return true;
+        }
+        return false;
+    }
+
     static boolean proibido(String endereco) {
         if (endereco == null) return false;
         String host = endereco.trim().toLowerCase(Locale.ROOT)

@@ -9,6 +9,14 @@
   <script>
     const arquivos = [location.href, 'app.js', 'banco.js', 'cfg.js', 'conta.js', 'demo.js', 'estilo.css'];
 
+    const versao = () => fetch('app.js', { method: 'HEAD', cache: 'no-cache' }).then(r => r.headers.get('etag'));
+    let atual;
+    versao().then(v => atual = v).catch(() => {});
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden || !atual) return;
+      if (await versao().catch(() => atual) !== atual) location.reload();
+    });
+
     const conserta = async () => {
       if (document.querySelector('#carga').hidden || Date.now() - (sessionStorage.conserto ?? 0) < 60000) return false;
       sessionStorage.conserto = Date.now();
@@ -26,7 +34,13 @@
     addEventListener('error', falhou);
     addEventListener('unhandledrejection', falhou);
   </script>
-  <script type="module" src="app.js"></script>
+  <script type="module">
+    if (!navigator.serviceWorker?.controller) {
+      await Promise.all(arquivos.map(a => fetch(a, { cache: 'no-cache' }))).catch(() => {});
+      navigator.serviceWorker?.register('sw.js').catch(() => {});
+    }
+    await import('./app.js');
+  </script>
 </head>
 <body>
   <main>
