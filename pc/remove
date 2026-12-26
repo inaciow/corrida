@@ -1,0 +1,6 @@
+#!/bin/sh
+systemctl disable --now corrida.timer
+corrida solta
+rm -f /usr/local/bin/corrida /etc/systemd/system/corrida.service /etc/systemd/system/corrida.timer
+systemctl daemon-reload
+echo "removido. /etc/corrida.json ficou"

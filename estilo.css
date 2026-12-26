@@ -1,0 +1,84 @@
+:root {
+  --fundo: #fafaf7;
+  --texto: #1d1d1b;
+  --fraco: #63635d;
+  --linha: #dcdcd4;
+  --cor: #22633f;
+  --alerta: #a3341f;
+  --sobre: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #161715;
+    --texto: #ecece6;
+    --fraco: #a3a39a;
+    --linha: #363732;
+    --cor: #83cf9f;
+    --alerta: #f39a85;
+    --sobre: #161715;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .5rem; text-wrap: balance; }
+h2 { font-size: 1.125rem; margin: 2.5rem 0 .75rem; }
+h1.travado { color: var(--alerta); }
+h1.livre { color: var(--cor); }
+p { margin: 0 0 1rem; }
+small, #mudou { color: var(--fraco); font-size: .875rem; }
+
+#aviso {
+  border: 1px solid var(--alerta);
+  border-radius: .5rem;
+  padding: .5rem .75rem;
+}
+
+#placar { list-style: none; margin: 0; padding: 0; }
+#placar li { padding: .75rem 0; border-top: 1px solid var(--linha); }
+.topo { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.topo > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.barra { height: .5rem; margin: .375rem 0; border-radius: .25rem; background: var(--linha); }
+.barra i { display: block; height: 100%; border-radius: inherit; background: var(--cor); }
+
+form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.livro { padding: .75rem 0; border-top: 1px solid var(--linha); }
+.livro b { flex-basis: 100%; overflow-wrap: anywhere; }
+#novo { padding-top: 1rem; border-top: 1px solid var(--linha); }
+label { display: grid; gap: .25rem; font-size: .875rem; color: var(--fraco); }
+
+input, select, button {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--linha);
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--texto);
+}
+
+select { background: var(--fundo); max-width: 100%; }
+input[type=number] { width: 6rem; }
+button { cursor: pointer; }
+form button:not(.leve), #google { background: var(--cor); border-color: var(--cor); color: var(--sobre); }
+:focus-visible { outline: 2px solid var(--cor); outline-offset: 2px; }
+
+details { margin-top: 1.5rem; border-top: 1px solid var(--linha); padding-top: .75rem; }
+summary { cursor: pointer; margin-bottom: .75rem; }
+code { overflow-wrap: anywhere; }

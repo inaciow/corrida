@@ -1,0 +1,154 @@
+local DataStorage = require("datastorage")
+local InfoMessage = require("ui/widget/infomessage")
+local JSON = require("json")
+local LuaSettings = require("luasettings")
+local NetworkMgr = require("ui/network/manager")
+local UIManager = require("ui/uimanager")
+local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local http = require("socket.http")
+local logger = require("logger")
+local ltn12 = require("ltn12")
+local socket = require("socket")
+local socketutil = require("socketutil")
+
+local LOGIN = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="
+local BANCO = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents"
+
+local Corrida = WidgetContainer:extend{
+    name = "corrida",
+    is_doc_only = true,
+}
+
+function Corrida:init()
+    local pasta = DataStorage:getSettingsDir()
+    self.cfg = LuaSettings:open(pasta .. "/corrida.lua").data
+    self.fila = LuaSettings:open(pasta .. "/corrida_fila.lua")
+    self.ui.menu:registerToMainMenu(self)
+end
+
+function Corrida:addToMainMenu(menu)
+    menu.corrida = {
+        text = "Corrida: mandar agora",
+        sorting_hint = "tools",
+        callback = function()
+            NetworkMgr:runWhenOnline(function()
+                self:anota()
+                local ok, erro = self:manda()
+                UIManager:show(InfoMessage:new{
+                    text = ok and "Placar atualizado." or "Não foi: " .. tostring(erro),
+                    timeout = 4,
+                })
+            end)
+        end,
+    }
+end
+
+function Corrida:anota()
+    local md5 = self.ui.doc_settings:readSetting("partial_md5_checksum")
+    if not md5 then return end
+    local modulo = self.ui.document.info.has_pages and self.ui.paging or self.ui.rolling
+    local ate = math.floor(modulo:getLastPercent() * 10000 + 0.5) / 10000
+    local id = "k" .. md5
+    local enviado = self.fila:readSetting("enviado", {})
+    if enviado[id] == ate then return end
+    local livros = self.fila:readSetting("livros", {})
+    livros[id] = { titulo = self.ui.doc_props.display_title or "Sem título", ate = ate }
+    self.fila:flush()
+end
+
+function Corrida:pede(url, corpo, token)
+    local texto = JSON.encode(corpo)
+    local saida = {}
+    socketutil:set_timeout(4, 8)
+    local cod, cab = socket.skip(1, http.request{
+        url = url,
+        method = "POST",
+        headers = {
+            ["Content-Type"] = "application/json",
+            ["Content-Length"] = tostring(#texto),
+            ["Authorization"] = token and "Bearer " .. token,
+        },
+        source = ltn12.source.string(texto),
+        sink = ltn12.sink.table(saida),
+    })
+    socketutil:reset_timeout()
+    if cod ~= 200 then
+        logger.warn("Corrida:", cod, table.concat(saida))
+        return nil, cod
+    end
+    return JSON.decode(table.concat(saida)), cab
+end
+
+function Corrida:pacote(antes)
+    local banco = BANCO:format(self.cfg.projeto)
+    local livros, mascara = {}, { "via" }
+    for id, l in pairs(self.fila:readSetting("livros", {})) do
+        local campos = {
+            titulo = { stringValue = l.titulo },
+            ate = { doubleValue = l.ate },
+        }
+        if antes then campos.de = { doubleValue = l.ate } end
+        for campo in pairs(campos) do
+            table.insert(mascara, "livros." .. id .. "." .. campo)
+        end
+        livros[id] = { mapValue = { fields = campos } }
+    end
+    return banco .. ":commit", {
+        writes = { {
+            update = {
+                name = banco:match("projects/.*") .. "/gente/" .. self.cfg.dono,
+                fields = {
+                    via = { stringValue = "kindle" },
+                    livros = { mapValue = { fields = livros } },
+                },
+            },
+            updateMask = { fieldPaths = mascara },
+            updateTransforms = { { fieldPath = "em", setToServerValue = "REQUEST_TIME" } },
+            currentDocument = { exists = true },
+        } },
+    }
+end
+
+function Corrida:manda()
+    if not self.cfg.dono then return false, "falta settings/corrida.lua" end
+    local livros = self.fila:readSetting("livros", {})
+    if not next(livros) then return true end
+
+    local conta, cab = self:pede(LOGIN .. self.cfg.chave, {
+        email = self.cfg.email,
+        password = self.cfg.senha,
+        returnSecureToken = true,
+    })
+    if not conta then return false, cab end
+
+    local ano = tonumber((cab.date or ""):match("%d%d%d%d"))
+    if not ano then return false, "sem data do servidor" end
+    local url, corpo = self:pacote(ano < self.cfg.inicio)
+    local ok, erro = self:pede(url, corpo, conta.idToken)
+    if not ok then return false, erro end
+
+    local enviado = self.fila:readSetting("enviado", {})
+    for id, l in pairs(livros) do enviado[id] = l.ate end
+    self.fila:saveSetting("livros", {})
+    self.fila:flush()
+    return true
+end
+
+function Corrida:tenta()
+    self:anota()
+    if NetworkMgr:isWifiOn() and NetworkMgr:isOnline() then
+        local ok, erro = pcall(self.manda, self)
+        if not ok then logger.warn("Corrida:", erro) end
+    end
+end
+
+function Corrida:onCloseDocument() self:tenta() end
+function Corrida:onSuspend() self:tenta() end
+function Corrida:onNetworkDisconnecting() self:tenta() end
+function Corrida:onNetworkConnected()
+    UIManager:scheduleIn(2, function()
+        if self.ui.document then self:tenta() end
+    end)
+end
+
+return Corrida

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Corrida de leitura</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <p id="aviso" role="status" hidden></p>
+
+    <section id="entrar" hidden>
+      <h1>Corrida de leitura</h1>
+      <button id="google">Entrar com o Google</button>
+    </section>
+
+    <section id="fora" hidden>
+      <h1>Falta o convite</h1>
+      <p>A conta <b id="email"></b> ainda não está na corrida. Peça o convite para quem organiza.</p>
+      <button class="sair">Usar outra conta</button>
+    </section>
+
+    <div id="app" hidden>
+      <header id="estado"></header>
+
+      <section>
+        <h2>Placar</h2>
+        <ol id="placar"></ol>
+      </section>
+
+      <section>
+        <h2>Meus livros</h2>
+        <div id="livros"></div>
+        <form id="novo">
+          <label>Livro novo <input name="titulo" maxlength="120" required placeholder="Título"></label>
+          <label>Já estava em <span><input name="de" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" required> %</span></label>
+          <button>Adicionar</button>
+        </form>
+      </section>
+
+      <details>
+        <summary>Regra</summary>
+        <form id="regra">
+          <label>Quem trava <select name="quem" required></select></label>
+          <label>Comparado com <select name="contra" required></select></label>
+          <label>Fator <input name="fator" type="number" inputmode="decimal" min="0.01" max="2" step="0.01" required></label>
+          <button>Salvar regra</button>
+        </form>
+        <p id="mudou"></p>
+      </details>
+
+      <details>
+        <summary>Conta</summary>
+        <p>Código para ligar um aparelho: <code id="uid"></code></p>
+        <button class="sair">Sair</button>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

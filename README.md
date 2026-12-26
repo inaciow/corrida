@@ -1,0 +1,66 @@
+# Corrida de leitura
+
+Um placar de leitura entre amigos com uma aposta: quem ficou para trás perde YouTube, Twitter, Instagram e Steam até voltar a ler.
+
+```
+Kindle (KOReader) ──┐
+                    ├──> Firebase ──> PC trava ou libera
+site (à mão) ───────┘        └──────> site mostra o placar
+```
+
+Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto com ele.
+
+## Como a conta funciona
+
+- Cada livro vale 1, seja qual for o tamanho. Quem leu dois livros inteiros e 30% de um terceiro tem 2,30.
+- Só conta o que foi lido depois da largada (`inicio`, em `cfg.js`). Cada livro guarda onde começou (`de`) e onde está (`ate`), e vale `ate - de`.
+- Trava quando `total de quem trava < fator × total da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
+- As outras pessoas entram no placar, mas não mexem na trava.
+
+A conta está escrita duas vezes, em `conta.js` (site) e em `pc/corrida` (PC). As duas passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda a outra.
+
+## O que tem em cada lugar
+
+| Arquivo | O que faz |
+|---|---|
+| `index.html`, `estilo.css` | a página |
+| `app.js` | desenha a tela e responde aos botões |
+| `conta.js` | total, placar e trava, sem nada de tela |
+| `banco.js` | login do Google e Firebase |
+| `demo.js` | dados de mentira, usados enquanto `cfg.js` está vazio |
+| `cfg.js` | dados do projeto do Firebase e data da largada |
+| `firestore.rules` | quem pode ler e escrever o quê |
+| `kindle/corrida.koplugin` | plugin do KOReader que manda a porcentagem |
+| `pc/` | script que trava o PC e o timer que o chama |
+| `testes/` | testes de tudo isso |
+
+## Guias
+
+1. [Firebase e site](docs/firebase.md): fazer primeiro
+2. [PC](docs/pc.md)
+3. [Kindle](docs/kindle.md)
+4. [Celular](docs/celular.md): ainda não existe, só o plano
+
+## Mexer no site
+
+```
+python3 -m http.server
+```
+
+Abre `http://localhost:8000`. Com `cfg.js` vazio, a página usa os dados de mentira, sem login. Não há build nem dependência para instalar.
+
+## Testes
+
+```
+node --test testes/conta.test.mjs
+python3 -B testes/pc.py
+```
+
+O teste das regras, do plugin e da leitura do PC precisa do emulador do Firestore (um `.jar` do Google) e de Java 25:
+
+```
+java -jar cloud-firestore-emulator.jar --host 127.0.0.1 --port 8787 --rules firestore.rules
+node --test testes/regras.test.mjs
+```
+
+O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/firebase/firebase-tools/blob/master/src/emulator/downloadableEmulatorInfo.json), no repositório do firebase-tools.

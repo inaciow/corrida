@@ -1,0 +1,6 @@
+[Unit]
+Description=Trava as distrações conforme a corrida de leitura
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/corrida

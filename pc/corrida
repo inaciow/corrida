@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
+RAIZ = os.environ.get('CORRIDA_RAIZ', '')
+CFG = RAIZ + '/etc/corrida.json'
+HOSTS = RAIZ + '/etc/hosts'
+STEAM = RAIZ + '/usr/bin/steam'
+POLITICAS = [
+    RAIZ + '/etc/firefox/policies/policies.json',
+    RAIZ + '/usr/lib/librewolf/distribution/policies.json',
+]
+MARCA = '#corrida'
+SITES = (
+    'twitter.com www.twitter.com mobile.twitter.com x.com www.x.com mobile.x.com '
+    'youtube.com www.youtube.com m.youtube.com youtu.be www.youtu.be youtubei.googleapis.com '
+    'youtube-nocookie.com www.youtube-nocookie.com '
+    'instagram.com www.instagram.com'
+)
+LOGIN = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='
+BANCO = 'https://firestore.googleapis.com/v1/projects/{}/databases/(default)/documents/'
+
+
+def pede(url, corpo=None, token=None):
+    cab = {'Content-Type': 'application/json'}
+    if token:
+        cab['Authorization'] = 'Bearer ' + token
+    dados = json.dumps(corpo).encode() if corpo else None
+    with urllib.request.urlopen(urllib.request.Request(url, dados, cab), timeout=15) as r:
+        return json.load(r)
+
+
+def valor(v):
+    tipo, x = next(iter(v.items()))
+    if tipo == 'mapValue':
+        return campos(x)
+    if tipo == 'integerValue':
+        return int(x)
+    return x
+
+
+def campos(doc):
+    return {k: valor(v) for k, v in doc.get('fields', {}).items()}
+
+
+def busca(cfg):
+    token = pede(LOGIN + cfg['chave'], {
+        'email': cfg['email'],
+        'password': cfg['senha'],
+        'returnSecureToken': True,
+    })['idToken']
+    banco = BANCO.format(cfg['projeto'])
+    regra = campos(pede(banco + 'regra/atual', token=token))
+    quem, contra = (campos(pede(banco + 'gente/' + regra[p], token=token)) for p in ('quem', 'contra'))
+    return regra['fator'], quem, contra
+
+
+def total(pessoa):
+    return sum(max(0, l.get('ate', 0) - l.get('de', 0)) for l in pessoa.get('livros', {}).values())
+
+
+def falta(fator, quem, contra):
+    return fator * total(contra) - total(quem)
+
+
+def grava(arq, texto):
+    with open(arq) as f:
+        if f.read() == texto:
+            return
+    tmp = arq + '.corrida'
+    with open(tmp, 'w') as f:
+        f.write(texto)
+    os.chmod(tmp, os.stat(arq).st_mode & 0o777)
+    os.replace(tmp, arq)
+
+
+def sites(trava):
+    with open(HOSTS) as f:
+        linhas = [l for l in f.read().splitlines() if not l.endswith(MARCA)]
+    if trava:
+        linhas += [f'{ip} {SITES} {MARCA}' for ip in ('0.0.0.0', '::')]
+    grava(HOSTS, '\n'.join(linhas) + '\n')
+
+
+def anonima(trava):
+    for arq in filter(os.path.exists, POLITICAS):
+        with open(arq) as f:
+            dados = json.load(f)
+        if dados['policies'].get('DisablePrivateBrowsing', False) == trava:
+            continue
+        if trava:
+            dados['policies']['DisablePrivateBrowsing'] = True
+        else:
+            del dados['policies']['DisablePrivateBrowsing']
+        grava(arq, json.dumps(dados, indent=2, ensure_ascii=False) + '\n')
+
+
+def steam(trava):
+    if os.path.exists(STEAM):
+        os.chmod(STEAM, 0o644 if trava else 0o755)
+    if RAIZ or not trava:
+        return
+    jogando = subprocess.run(['pgrep', '-f', 'SteamLaunch AppId='], stdout=subprocess.DEVNULL).returncode == 0
+    if not jogando:
+        subprocess.run(['pkill', '-x', 'steam'])
+
+
+def aplica(trava):
+    sites(trava)
+    anonima(trava)
+    steam(trava)
+
+
+def main():
+    acao = sys.argv[1] if len(sys.argv) > 1 else ''
+    if acao == 'solta':
+        return aplica(False)
+    with open(CFG) as f:
+        cfg = json.load(f)
+    try:
+        f = falta(*busca(cfg))
+    except (OSError, KeyError, ValueError) as e:
+        sys.exit(f'sem resposta, fica como estava: {e!r}')
+    trava = f > 1e-9
+    print(f'travado, faltam {f:.1%} de um livro' if trava else f'liberado, sobram {-f:.1%} de um livro')
+    if acao != 'ver':
+        aplica(trava)
+
+
+if __name__ == '__main__':
+    main()

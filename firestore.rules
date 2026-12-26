@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function pessoa() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(db)/documents/convites/$(request.auth.token.email));
+    }
+
+    function aparelho() {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/aparelhos/$(request.auth.uid));
+    }
+
+    function dono() {
+      return get(/databases/$(db)/documents/aparelhos/$(request.auth.uid)).data.dono;
+    }
+
+    function certo(d) {
+      return d.keys().hasOnly(['nome', 'livros', 'em', 'via'])
+        && d.nome is string && d.nome.size() <= 40
+        && d.livros is map
+        && d.em == request.time;
+    }
+
+    match /gente/{uid} {
+      allow read: if pessoa() || aparelho();
+      allow create: if pessoa() && uid == request.auth.uid && certo(request.resource.data);
+      allow update: if certo(request.resource.data) && (
+        (pessoa() && uid == request.auth.uid)
+        || (aparelho() && uid == dono()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['livros', 'em', 'via']))
+      );
+    }
+
+    match /regra/atual {
+      allow read: if pessoa() || aparelho();
+      allow write: if pessoa()
+        && request.resource.data.keys().hasOnly(['quem', 'contra', 'fator', 'por', 'em'])
+        && request.resource.data.fator is number
+        && request.resource.data.fator > 0
+        && request.resource.data.fator <= 2
+        && request.resource.data.em == request.time;
+    }
+  }
+}

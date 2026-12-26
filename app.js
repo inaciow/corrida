@@ -1,0 +1,174 @@
+import { cfg, inicio } from './cfg.js';
+import { placar, trava } from './conta.js';
+
+const banco = await import(cfg.projectId ? './banco.js' : './demo.js');
+const $ = s => document.querySelector(s);
+const S = { eu: null, gente: [], regra: null };
+
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = (n, casas) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+const livros = n => `${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${n >= 2 ? 'livros' : 'livro'}`;
+const pct = n => `${num(n * 100, 1)}%`;
+const meu = () => S.gente.find(p => p.id === S.eu?.uid);
+
+const ha = data => {
+  if (!data) return 'agora';
+  const h = Math.floor((Date.now() - data) / 36e5);
+  if (h < 1) return 'há menos de 1 hora';
+  if (h < 24) return `há ${h} ${h === 1 ? 'hora' : 'horas'}`;
+  const d = Math.floor(h / 24);
+  return `há ${d} ${d === 1 ? 'dia' : 'dias'}`;
+};
+
+const avisa = texto => {
+  $('#aviso').textContent = texto;
+  $('#aviso').hidden = !texto;
+};
+
+const mostra = tela => {
+  for (const id of ['entrar', 'fora', 'app']) $(`#${id}`).hidden = id !== tela;
+};
+
+const tenta = async acao => {
+  try {
+    await acao();
+    avisa('');
+  } catch (e) {
+    avisa(`Não deu certo: ${e.code ?? e.message}`);
+  }
+};
+
+const pintaEstado = () => {
+  const t = trava(S.regra, S.gente);
+  if (!t) {
+    $('#estado').innerHTML = '<h1>Corrida de leitura</h1><p>Falta escolher a regra, ali embaixo.</p>';
+    return;
+  }
+  const { quem, contra, falta, travado } = t;
+  const saldo = travado
+    ? `Faltam ${pct(falta)} de um livro para liberar.`
+    : `Sobram ${pct(-falta)} de um livro.`;
+  $('#estado').innerHTML = `
+    <h1 class="${travado ? 'travado' : 'livre'}">${esc(quem.nome)}: ${travado ? 'travado' : 'liberado'}</h1>
+    <p>${saldo} Precisa de ${num(S.regra.fator, 2)} × o total de ${esc(contra.nome)}.</p>
+    ${Date.now() < inicio ? `<p>A corrida começa em ${inicio.toLocaleDateString('pt-BR')}. Até lá, nada conta.</p>` : ''}`;
+};
+
+const pintaPlacar = () => {
+  $('#placar').innerHTML = placar(S.gente).map(p => `
+    <li>
+      <div class="topo"><span>${p.lugar}. <b>${esc(p.nome)}</b></span><span>${livros(p.total)}</span></div>
+      <div class="barra"><i style="width:${p.barra * 100}%"></i></div>
+      <small>${p.atras > 0 ? `${livros(p.atras)} atrás · ` : ''}atualizado ${ha(p.em)}${p.via === 'kindle' ? ' pelo Kindle' : ''}</small>
+    </li>`).join('');
+};
+
+const pintaLivros = () => {
+  if ($('#livros').contains(document.activeElement)) return;
+  const lista = Object.entries(meu()?.livros ?? {});
+  const abertos = lista.filter(([, l]) => l.ate < 1);
+  const lidos = lista.filter(([, l]) => l.ate >= 1);
+  $('#livros').innerHTML = abertos.map(([id, l]) => `
+    <form class="livro" data-id="${esc(id)}">
+      <b>${esc(l.titulo)}</b>
+      <label>Estou em <span><input name="ate" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(l.ate * 100).toFixed(1)}" required> %</span></label>
+      <button>Salvar</button>
+      <button class="leve" type="button" data-acao="fim">Terminei</button>
+      <button class="leve" type="button" data-acao="tira">Tirar</button>
+    </form>`).join('')
+    + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
+      <form class="livro" data-id="${esc(id)}">
+        <b>${esc(l.titulo)}</b>
+        <button class="leve" type="button" data-acao="volta">Voltar para lendo</button>
+        <button class="leve" type="button" data-acao="tira">Tirar</button>
+      </form>`).join('')}</details>` : '');
+};
+
+const pintaRegra = () => {
+  const f = $('#regra');
+  if (f.contains(document.activeElement)) return;
+  for (const nome of ['quem', 'contra']) {
+    f[nome].innerHTML = '<option value="">Escolher</option>'
+      + S.gente.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+    f[nome].value = S.regra?.[nome] ?? '';
+  }
+  f.fator.value = S.regra?.fator ?? 0.67;
+  $('#mudou').textContent = S.regra ? `Última mudança: ${S.regra.por}, ${ha(S.regra.em)}.` : '';
+};
+
+const pinta = () => {
+  pintaEstado();
+  pintaPlacar();
+  pintaLivros();
+  pintaRegra();
+  $('#uid').textContent = S.eu.uid;
+};
+
+const anda = (id, ate) =>
+  banco.salvaLivro(S.eu.uid, id, Date.now() < inicio ? { ate, de: ate } : { ate });
+
+$('#google').onclick = () => tenta(banco.entra);
+for (const b of document.querySelectorAll('.sair')) b.onclick = () => tenta(banco.sai);
+
+$('#novo').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  const de = f.de.valueAsNumber / 100;
+  tenta(async () => {
+    await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de, ate: de });
+    f.reset();
+  });
+};
+
+$('#livros').onsubmit = e => {
+  e.preventDefault();
+  const ate = e.target.ate.valueAsNumber / 100;
+  document.activeElement.blur();
+  tenta(() => anda(e.target.dataset.id, ate));
+};
+
+$('#livros').onclick = e => {
+  const acao = e.target.dataset.acao;
+  if (!acao) return;
+  const { id } = e.target.closest('form').dataset;
+  const livro = meu().livros[id];
+  e.target.blur();
+  if (acao === 'fim') tenta(() => anda(id, 1));
+  if (acao === 'volta') tenta(() => anda(id, 0.99));
+  if (acao === 'tira' && confirm(`Tirar "${livro.titulo}"? O que foi lido nele deixa de contar.`)) {
+    tenta(() => banco.tiraLivro(S.eu.uid, id));
+  }
+};
+
+$('#regra').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.quem.value === f.contra.value) return avisa('Escolha duas pessoas diferentes.');
+  document.activeElement.blur();
+  tenta(() => banco.salvaRegra({
+    quem: f.quem.value,
+    contra: f.contra.value,
+    fator: f.fator.valueAsNumber,
+    por: meu().nome
+  }));
+};
+
+banco.liga({
+  conta: eu => {
+    S.eu = eu;
+    S.gente = [];
+    S.regra = null;
+    if (!eu) mostra('entrar');
+  },
+  negado: () => {
+    $('#email').textContent = S.eu.email;
+    mostra('fora');
+  },
+  erro: e => avisa(`Sem conexão com o placar: ${e.code}`),
+  dados: novo => {
+    Object.assign(S, novo);
+    if (!meu()) return;
+    mostra('app');
+    pinta();
+  }
+});
