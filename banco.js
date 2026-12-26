@@ -12,9 +12,8 @@ const data = d => ({ ...d, em: d.em?.toMillis() });
 export const entra = () => signInWithPopup(auth, new GoogleAuthProvider());
 export const sai = () => signOut(auth);
 
-export const liga = ({ conta, negado, erro, dados }) => {
+export const liga = ({ conta, erro, dados }) => {
   let solta = [];
-  const falhou = e => e.code === 'permission-denied' ? negado() : erro(e);
 
   onAuthStateChanged(auth, eu => {
     solta.forEach(f => f());
@@ -26,11 +25,11 @@ export const liga = ({ conta, negado, erro, dados }) => {
         const gente = s.docs.map(d => ({ id: d.id, ...data(d.data()) }));
         if (!s.metadata.fromCache && !gente.some(p => p.id === eu.uid)) {
           const nome = (eu.displayName || eu.email).split(/[ @]/)[0].slice(0, 40);
-          setDoc(doc(fs, 'gente', eu.uid), { nome, livros: {}, ...agora() }).catch(falhou);
+          setDoc(doc(fs, 'gente', eu.uid), { nome, livros: {}, ...agora() }).catch(erro);
         }
         dados({ gente });
-      }, falhou),
-      onSnapshot(doc(fs, 'regra', 'atual'), s => dados({ regra: s.exists() ? data(s.data()) : null }), falhou)
+      }, erro),
+      onSnapshot(doc(fs, 'regra', 'atual'), s => dados({ regra: s.exists() ? data(s.data()) : null }), erro)
     ];
   });
 };
@@ -43,9 +42,6 @@ export const salvaLivro = (uid, id, campos) =>
 
 export const tiraLivro = (uid, id) =>
   updateDoc(doc(fs, 'gente', uid), { [`livros.${id}`]: deleteField(), ...agora() });
-
-export const convida = email =>
-  setDoc(doc(fs, 'convites', email), {});
 
 export const novoAparelho = async dono => {
   const lado = initializeApp(cfg, 'aparelho');

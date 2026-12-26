@@ -24,7 +24,7 @@ const grava = async (quem, doc, dados, mascara) => (await fetch(`${docs}:commit`
   body: JSON.stringify({ writes: [{
     update: { name: `projects/demo-corrida/databases/(default)/documents/${doc}`, fields: campos(dados) },
     ...(mascara && { updateMask: { fieldPaths: mascara } }),
-    ...(!/^(convites|aparelhos)/.test(doc) && { updateTransforms: [{ fieldPath: 'em', setToServerValue: 'REQUEST_TIME' }] })
+    ...(!/^aparelhos/.test(doc) && { updateTransforms: [{ fieldPath: 'em', setToServerValue: 'REQUEST_TIME' }] })
   }] })
 })).status;
 const le = async (quem, doc) => {
@@ -39,23 +39,18 @@ const falso = token('u8', 'ana@x.com', 'password');
 const kindle = token('k1', 'kindle@corrida.local', 'password');
 const pessoa = nome => ({ nome, livros: {}, via: 'site' });
 
-await grava('owner', 'convites/eu@x.com', {});
-await grava('owner', 'convites/ana@x.com', {});
 await grava('owner', 'aparelhos/k1', { dono: 'u1' });
 
-test('convidados criam só o próprio perfil', async () => {
+test('cada conta do Google cria só o próprio perfil', async () => {
   assert.equal(await grava(eu, 'gente/u1', pessoa('Eu')), 200);
   assert.equal(await grava(ana, 'gente/u2', pessoa('Ana')), 200);
   assert.equal(await grava(eu, 'gente/u2', pessoa('Outra')), 403);
   assert.equal(await grava(eu, 'gente/u1', { ...pessoa('Eu'), extra: 'x' }), 403);
 });
 
-test('quem não foi convidado não lê nem escreve', async () => {
-  for (const quem of [estranho, falso]) {
-    assert.equal((await le(quem, 'gente/u1')).status, 403);
-    assert.equal(await grava(quem, 'gente/u9', pessoa('Z')), 403);
-    assert.equal(await grava(quem, 'convites/z@x.com', {}), 403);
-  }
+test('sem conta do Google não lê nem escreve', async () => {
+  assert.equal((await le(falso, 'gente/u1')).status, 403);
+  assert.equal(await grava(falso, 'gente/u8', pessoa('Z')), 403);
   assert.equal((await fetch(`${docs}/gente/u1`)).status, 403);
 });
 
@@ -67,23 +62,21 @@ test('o aparelho só mexe nos livros do dono', async () => {
   assert.equal((await le(kindle, 'gente/u2')).status, 200);
 });
 
-test('quem já entrou convida e liga aparelhos só para si', async () => {
-  assert.equal(await grava(eu, 'convites/novo@x.com', {}), 200);
-  assert.equal(await grava(eu, 'convites/Maiuscula@x.com', {}), 403);
-  assert.equal(await grava(eu, 'convites/cheio@x.com', { a: 'b' }), 403);
-  assert.equal((await le(eu, 'convites/novo@x.com')).status, 403);
+test('cada um liga aparelhos só para si', async () => {
   assert.equal(await grava(ana, 'aparelhos/k2', { dono: 'u2' }), 200);
   assert.equal(await grava(ana, 'aparelhos/k3', { dono: 'u1' }), 403);
   assert.equal(await grava(ana, 'aparelhos/k1', { dono: 'u2' }), 403);
-  assert.equal(await grava(kindle, 'convites/z@x.com', {}), 403);
   assert.equal(await grava(kindle, 'aparelhos/k4', { dono: 'u1' }), 403);
 });
 
-test('a regra tem limites', async () => {
+test('só as duas pessoas da aposta mudam a regra', async () => {
   const regra = { quem: 'u1', contra: 'u2', fator: 0.67, por: 'Ana' };
-  assert.equal(await grava(ana, 'regra/atual', regra), 200);
-  assert.equal(await grava(ana, 'regra/atual', { ...regra, fator: 0 }), 403);
   assert.equal(await grava(estranho, 'regra/atual', regra), 403);
+  assert.equal(await grava(ana, 'regra/atual', regra), 200);
+  assert.equal(await grava(eu, 'regra/atual', { ...regra, fator: 0.75 }), 200);
+  assert.equal(await grava(estranho, 'regra/atual', { ...regra, contra: 'u9' }), 403);
+  assert.equal(await grava(ana, 'regra/atual', { ...regra, fator: 0 }), 403);
+  assert.equal(await grava(ana, 'regra/atual', regra), 200);
 });
 
 test('o plugin do Kindle grava a largada e depois o avanço', async () => {

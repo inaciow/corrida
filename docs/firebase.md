@@ -17,19 +17,13 @@ Os valores do `cfg.js` não são segredo. Quem protege os dados são as regras.
 
 No GitHub: Settings > Pages > Deploy from a branch > `main` / `(root)`. O site fica em <https://inaciow.github.io/corrida/>.
 
-## O primeiro convite
+## Quem entra
 
-Só quem tem convite entra, então o primeiro é feito à mão. No Firestore, aba **Dados**:
+Qualquer conta do Google entra, aparece no placar e vê o de todos. Cada pessoa só muda os próprios livros, e só as duas pessoas da aposta mudam a regra.
 
-1. **Iniciar coleção**. ID da coleção: `convites`. Próxima.
-2. Em **ID do documento**, o teu e-mail do Google, em minúsculas.
-3. Apaga a linha de campo que aparece em branco e salva.
+Depois que as duas entrarem uma vez, uma delas abre **Regra** no site e escolhe quem trava, com quem compara e o fator.
 
-Daí em diante, quem já entrou convida pelo site, em **Convidar**. O perfil da pessoa é criado quando ela entra.
-
-Para tirar alguém, apaga no Firestore o convite e o documento dela em `gente`.
-
-Depois que as duas pessoas da aposta entrarem uma vez, abre **Regra** no site e escolhe quem trava, com quem compara e o fator.
+Para tirar alguém do placar, apaga o documento da pessoa em `gente`, no Firestore. O plano grátis não tem como desfazer.
 
 ## Aparelhos
 
@@ -40,7 +34,6 @@ Para desligar um aparelho, apaga o documento dele em `aparelhos` e o usuário em
 ## O que fica guardado
 
 ```
-convites/{email}      vazio, só precisa existir
 aparelhos/{uid}       dono
 regra/atual           quem, contra, fator, por, em
 gente/{uid}           nome, em, via, livros

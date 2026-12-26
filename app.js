@@ -26,7 +26,7 @@ const avisa = texto => {
 };
 
 const mostra = tela => {
-  for (const id of ['entrar', 'fora', 'app']) $(`#${id}`).hidden = id !== tela;
+  for (const id of ['entrar', 'app']) $(`#${id}`).hidden = id !== tela;
 };
 
 const tenta = async acao => {
@@ -93,6 +93,8 @@ const pintaRegra = () => {
     f[nome].value = S.regra?.[nome] ?? '';
   }
   f.fator.value = S.regra?.fator ?? 0.67;
+  const pode = !S.regra || [S.regra.quem, S.regra.contra].includes(S.eu.uid);
+  for (const campo of f.elements) campo.disabled = !pode;
   $('#mudou').textContent = S.regra ? `Última mudança: ${S.regra.por}, ${ha(S.regra.em)}.` : '';
 };
 
@@ -152,16 +154,6 @@ $('#regra').onsubmit = e => {
   }));
 };
 
-$('#convite').onsubmit = e => {
-  e.preventDefault();
-  const email = e.target.email.value.trim().toLowerCase();
-  tenta(async () => {
-    await banco.convida(email);
-    e.target.reset();
-    avisa(`${email} já pode entrar no site.`);
-  });
-};
-
 const baixa = (nome, texto) => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([texto]));
@@ -206,10 +198,6 @@ banco.liga({
     S.gente = [];
     S.regra = null;
     if (!eu) mostra('entrar');
-  },
-  negado: () => {
-    $('#email').textContent = S.eu.email;
-    mostra('fora');
   },
   erro: e => avisa(`Sem conexão com o placar: ${e.code}`),
   dados: novo => {

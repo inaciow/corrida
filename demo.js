@@ -40,7 +40,6 @@ export const tiraLivro = async (uid, id) => {
   delete marca(uid).livros[id];
   manda();
 };
-export const convida = async () => {};
 export const novoAparelho = async () => ({ email: 'demo@corrida.local', senha: 'demo' });
 export const salvaRegra = async regra => {
   S.regra = { ...regra, em: Date.now() };

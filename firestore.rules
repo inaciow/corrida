@@ -3,8 +3,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function pessoa() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && exists(/databases/$(db)/documents/convites/$(request.auth.token.email));
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
     function aparelho() {
@@ -21,12 +20,6 @@ service cloud.firestore {
         && d.nome is string && d.nome.size() <= 40
         && d.livros is map
         && d.em == request.time;
-    }
-
-    match /convites/{email} {
-      allow create: if pessoa()
-        && email == email.lower()
-        && request.resource.data.keys().size() == 0;
     }
 
     match /aparelhos/{uid} {
@@ -47,7 +40,10 @@ service cloud.firestore {
 
     match /regra/atual {
       allow read: if pessoa() || aparelho();
-      allow write: if pessoa()
+      allow create, update: if pessoa()
+        && (resource == null || request.auth.uid in [resource.data.quem, resource.data.contra])
+        && request.auth.uid in [request.resource.data.quem, request.resource.data.contra]
+        && request.resource.data.quem != request.resource.data.contra
         && request.resource.data.keys().hasOnly(['quem', 'contra', 'fator', 'por', 'em'])
         && request.resource.data.fator is number
         && request.resource.data.fator > 0
