@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 RAIZ = os.environ.get('CORRIDA_RAIZ', '')
@@ -122,6 +123,8 @@ def main():
         cfg = json.load(f)
     try:
         f = falta(*busca(cfg))
+    except urllib.error.HTTPError as e:
+        sys.exit('falta escolher a regra no site' if e.code == 404 else f'o Firebase recusou, fica como estava: {e}')
     except (OSError, KeyError, ValueError) as e:
         sys.exit(f'sem resposta, fica como estava: {e!r}')
     trava = f > 1e-9
