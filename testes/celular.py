@@ -23,7 +23,7 @@ def livros(d):
 class Celular(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Conta.java', FONTE / 'Sites.java'])
+        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Conta.java', FONTE / 'Sites.java', FONTE / 'Parecidos.java'])
 
     def test_casos(self):
         for c in json.loads((AQUI / 'casos.json').read_text()):
@@ -36,6 +36,11 @@ class Celular(unittest.TestCase):
         sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar']
         nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', ' wikipedia.org. Pesquisar ou digitar endereço', 'inaciow.github.io/corrida']
         self.assertEqual(roda('site', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
+
+    def test_apps(self):
+        sim = ['com.google.android.youtube', 'app.revanced.android.youtube', 'app.morphe.android.youtube', 'com.twitter.android', 'com.instagram.android', 'com.pinterest']
+        nao = ['com.google.android.apps.youtube.music', 'app.revanced.android.apps.youtube.music', 'com.snapchat.android', 'com.whatsapp', 'org.mozilla.fennec_fdroid']
+        self.assertEqual(roda('app', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
 
 
 if __name__ == '__main__':

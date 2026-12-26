@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Window;
@@ -18,9 +16,7 @@ import android.widget.TextView;
 import org.json.JSONException;
 
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 public class Tela extends Activity {
     private Placar placar;
@@ -45,6 +41,7 @@ public class Tela extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Vigia.escolheDeNovo();
         pinta();
         if (placar.configurado()) confere();
     }
@@ -56,6 +53,7 @@ public class Tela extends Activity {
         botao("Colar configuração", this::cola);
         botao("Ligar o serviço", () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         if (placar.configurado()) botao("Conferir agora", this::confere);
+        botao("Mandar lista de apps", this::manda);
         texto("Apps que travam", 18);
         lista();
     }
@@ -69,18 +67,13 @@ public class Tela extends Activity {
     }
 
     private void lista() {
-        PackageManager pm = getPackageManager();
-        Map<String, String> nomes = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        Intent abre = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        for (ResolveInfo r : pm.queryIntentActivities(abre, 0)) {
-            String pacote = r.activityInfo.packageName;
-            if (!pacote.equals(getPackageName())) nomes.put(r.loadLabel(pm) + "\n" + pacote, pacote);
-        }
-        nomes.forEach((nome, pacote) -> {
+        Set<String> marcados = placar.apps();
+        boolean travado = placar.travado();
+        placar.instalados().forEach((nome, pacote) -> {
             CheckBox c = new CheckBox(this);
             c.setText(nome);
-            c.setChecked(placar.apps().contains(pacote));
-            c.setEnabled(!(c.isChecked() && placar.travado()));
+            c.setChecked(marcados.contains(pacote));
+            c.setEnabled(!Parecidos.trava(pacote) && !(c.isChecked() && travado));
             c.setOnCheckedChangeListener((v, marcado) -> {
                 Set<String> novos = new HashSet<>(placar.apps());
                 if (marcado) novos.add(pacote);
@@ -89,6 +82,18 @@ public class Tela extends Activity {
             });
             corpo.addView(c);
         });
+    }
+
+    private void manda() {
+        StringBuilder lista = new StringBuilder();
+        Set<String> marcados = placar.apps();
+        placar.instalados().forEach((nome, pacote) -> lista
+            .append(marcados.contains(pacote) ? "[x] " : "[ ] ")
+            .append(nome.replace("\n", " | "))
+            .append('\n'));
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, lista.toString()), null));
     }
 
     private void cola() {

@@ -37,6 +37,7 @@ public class Vigia extends AccessibilityService {
     private final SharedPreferences.OnSharedPreferenceChangeListener mudou = (p, chave) -> {
         if ("apps".equals(chave)) escolhe();
     };
+    private static Vigia ativo;
     private Placar placar;
     private Set<String> apps = Set.of();
     private boolean buscando;
@@ -45,8 +46,13 @@ public class Vigia extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         placar = new Placar(this);
+        ativo = this;
         placar.prefs().registerOnSharedPreferenceChangeListener(mudou);
         escolhe();
+    }
+
+    static void escolheDeNovo() {
+        if (ativo != null) ativo.escolhe();
     }
 
     private void escolhe() {
@@ -163,6 +169,7 @@ public class Vigia extends AccessibilityService {
     @Override
     public void onDestroy() {
         if (placar != null) placar.prefs().unregisterOnSharedPreferenceChangeListener(mudou);
+        ativo = null;
         fila.shutdownNow();
         super.onDestroy();
     }

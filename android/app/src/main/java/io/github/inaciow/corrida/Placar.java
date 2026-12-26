@@ -1,7 +1,10 @@
 package io.github.inaciow.corrida;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -12,26 +15,25 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 final class Placar {
     static final String SITE = "https://inaciow.github.io/corrida/";
-    static final Set<String> PADRAO = Set.of(
-        "com.twitter.android",
-        "com.google.android.youtube",
-        "com.instagram.android",
-        "com.pinterest"
-    );
 
     private static final String LOGIN =
         "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=";
     private static final String BANCO =
         "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/";
 
+    private final Context c;
     private final SharedPreferences p;
 
     Placar(Context c) {
+        this.c = c;
         p = c.getSharedPreferences("corrida", Context.MODE_PRIVATE);
     }
 
@@ -40,7 +42,22 @@ final class Placar {
     }
 
     Set<String> apps() {
-        return p.getStringSet("apps", PADRAO);
+        Set<String> todos = new HashSet<>(p.getStringSet("apps", Set.of()));
+        for (String pacote : instalados().values()) {
+            if (Parecidos.trava(pacote)) todos.add(pacote);
+        }
+        return todos;
+    }
+
+    Map<String, String> instalados() {
+        PackageManager pm = c.getPackageManager();
+        Map<String, String> nomes = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        Intent abre = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for (ResolveInfo r : pm.queryIntentActivities(abre, 0)) {
+            String pacote = r.activityInfo.packageName;
+            if (!pacote.equals(c.getPackageName())) nomes.put(r.loadLabel(pm) + "\n" + pacote, pacote);
+        }
+        return nomes;
     }
 
     void apps(Set<String> novos) {
