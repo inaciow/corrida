@@ -66,3 +66,12 @@ node --test testes/regras.test.mjs
 ```
 
 O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/firebase/firebase-tools/blob/master/src/emulator/downloadableEmulatorInfo.json), no repositório do firebase-tools.
+
+## O que falta
+
+Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
+
+- [ ] A outra pessoa da aposta entrar no site e alguém escolher a regra
+- [ ] Mandar a posição do Kindle no dia 31/12, para marcar a largada
+- [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
+- [ ] Instalar o app no celular e testar no aparelho

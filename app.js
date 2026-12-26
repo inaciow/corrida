@@ -72,9 +72,10 @@ const pintaLivros = () => {
     <form class="livro" data-id="${esc(id)}">
       <b>${esc(l.titulo)}</b>
       <label>Estou em <span><input name="ate" type="number" inputmode="decimal" min="0" max="100" step="any" value="${+(l.ate * 100).toFixed(1)}" required> %</span></label>
-      <button>Salvar</button>
+      <button hidden>Salvar</button>
       <button class="leve" type="button" data-acao="fim">Terminei</button>
       <button class="leve" type="button" data-acao="tira">Tirar</button>
+      ${id[0] === 'k' ? '<small>O Kindle atualiza sozinho.</small>' : ''}
     </form>`).join('')
     + (lidos.length ? `<details><summary>Terminados (${lidos.length})</summary>${lidos.map(([id, l]) => `
       <form class="livro" data-id="${esc(id)}">
@@ -119,6 +120,10 @@ $('#novo').onsubmit = e => {
     await banco.salvaLivro(S.eu.uid, `m${Date.now().toString(36)}`, { titulo: f.titulo.value.trim(), de, ate: de });
     f.reset();
   });
+};
+
+$('#livros').oninput = e => {
+  e.target.form.querySelector('button').hidden = false;
 };
 
 $('#livros').onsubmit = e => {
