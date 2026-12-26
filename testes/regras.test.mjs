@@ -79,7 +79,7 @@ test('só as duas pessoas da aposta mudam a regra', async () => {
   assert.equal(await grava(ana, 'regra/atual', regra), 200);
 });
 
-test('o plugin do Kindle manda a porcentagem e não mexe no total de páginas', async () => {
+test('o plugin do Kindle manda as páginas uma vez e respeita a correção feita no site', async () => {
   const pasta = mkdtempSync(join(tmpdir(), 'corrida-'));
   writeFileSync(join(pasta, 'corrida.lua'), 'return { chave = "x", projeto = "demo-corrida", email = "e", senha = "s", dono = "u1" }');
   const livro = async () => (await le(eu, 'gente/u1')).fields.livros.mapValue.fields.k0a1b2c.mapValue.fields;
@@ -87,7 +87,7 @@ test('o plugin do Kindle manda a porcentagem e não mexe no total de páginas', 
   try {
     roda('0.28');
     let l = await livro();
-    assert.deepEqual([l.ate.doubleValue, l.titulo.stringValue], [0.28, 'Jogos Vorazes']);
+    assert.deepEqual([l.ate.doubleValue, l.titulo.stringValue, l.paginas.doubleValue], [0.28, 'Jogos Vorazes', 374]);
     await grava(eu, 'gente/u1', { livros: { k0a1b2c: { paginas: 400 } }, via: 'site' }, ['livros.k0a1b2c.paginas', 'via']);
     roda('0.4312');
     l = await livro();

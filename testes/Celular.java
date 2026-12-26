@@ -6,16 +6,16 @@ public class Celular {
     public static void main(String[] a) {
         if (a[0].equals("site")) {
             for (int i = 1; i < a.length; i++) System.out.println(Sites.algum(a[i]));
-        } else if (a[0].equals("app")) {
-            for (int i = 1; i < a.length; i++) System.out.println(Parecidos.trava(a[i]));
+        } else if (a[0].equals("app") || a[0].equals("categoria")) {
+            for (int i = 1; i < a.length; i++) System.out.println(Parecidos.distrai(a[i], a[0].equals("categoria")));
         } else {
-            double falta = Conta.falta(Double.parseDouble(a[0]), livros(a[1]), livros(a[2]));
-            System.out.println(falta + " " + Conta.trava(falta));
+            double falta = new Regra(pessoa(a[1]), pessoa(a[2]), Double.parseDouble(a[0])).falta();
+            System.out.println(falta + " " + Regra.trava(falta));
         }
     }
 
-    static double[] livros(String t) {
-        if (t.isEmpty()) return new double[0];
-        return Arrays.stream(t.split(",")).mapToDouble(Double::parseDouble).toArray();
+    static Pessoa pessoa(String t) {
+        return new Pessoa("", "", Arrays.stream(t.split(",")).filter(l -> !l.isEmpty()).map(l -> l.split(":"))
+            .map(l -> new Pessoa.Livro("", Double.parseDouble(l[0]), Double.parseDouble(l[1]))).toList());
     }
 }

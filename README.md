@@ -13,7 +13,7 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 ## Como a conta funciona
 
 - O placar é em páginas: cada livro vale `ate × paginas`, a porcentagem lida vezes o total de páginas. Assim o Kindle, que só sabe a porcentagem, e o livro de papel contam igual.
-- Livro sem total de páginas não soma nada, e o site avisa. No livro que vem do Kindle, o total é posto uma vez, no site.
+- Livro sem total de páginas não soma nada, e o site avisa. O Kindle manda o total junto.
 - Livros terminados (`ate` = 1) aparecem no placar, mas não mexem na trava.
 - O que já tinha sido lido antes de entrar na corrida também conta.
 - Trava quando `páginas de quem trava < fator × páginas da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
@@ -77,6 +77,6 @@ O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/f
 Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
 
 - [ ] Pôr o total de páginas nos livros que ainda não têm
-- [ ] Atualizar o plugin no Kindle. O que está lá ainda manda um campo `de`, que ninguém mais usa; funciona do mesmo jeito
+- [ ] Atualizar o plugin no Kindle. O que está lá manda a porcentagem, mas ainda não o total de páginas
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
-- [ ] Instalar o app no celular e testar no aparelho
+- [ ] Instalar o app no celular. Em 26/12/2026 ele foi testado num Android 16 emulado com o Fennec 162, com aba normal e privada

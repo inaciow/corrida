@@ -8,7 +8,7 @@ final class Sites {
         "twitter.com", "x.com",
         "youtube.com", "youtu.be", "youtube-nocookie.com",
         "instagram.com",
-        "pinterest.com", "pinterest.com.br", "pin.it"
+        "pinterest.com", "tiktok.com", "reddit.com", "facebook.com", "threads.net", "threads.com", "twitch.tv", "kwai.com", "tumblr.com", "bsky.app", "9gag.com", "pinterest.com.br", "pin.it"
     );
 
     static boolean algum(String texto) {

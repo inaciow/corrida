@@ -13,7 +13,17 @@ function Ajustes:readSetting(c, padrao)
     return self.data[c]
 end
 function Ajustes:saveSetting(c, v) self.data[c] = v end
-function Ajustes:flush() end
+local function lua(v)
+    if type(v) ~= "table" then return type(v) == "string" and ("%q"):format(v) or tostring(v) end
+    local t = {}
+    for c, x in pairs(v) do t[#t + 1] = ("[%q]=%s"):format(c, lua(x)) end
+    return "{" .. table.concat(t, ",") .. "}"
+end
+function Ajustes:flush()
+    local f = io.open(self.arq, "w")
+    f:write("return ", lua(self.data))
+    f:close()
+end
 
 local function json(v)
     if type(v) == "table" then
@@ -70,7 +80,12 @@ local Corrida = dofile("kindle/corrida.koplugin/main.lua")
 local c = setmetatable({
     ui = {
         menu = { registerToMainMenu = function() end },
-        document = { info = {} },
+        document = {
+            info = {},
+            hasPageMapDocumentProvided = function() return true end,
+            isPageMapDocumentProvided = function() return true end,
+            getPageMap = function() return { { label = "xii" }, { label = "1" }, { label = "374" }, { label = "capa" } } end,
+        },
         rolling = { getLastPercent = function() return pct end },
         doc_props = { display_title = "Jogos Vorazes" },
         doc_settings = { readSetting = function() return "0a1b2c" end },

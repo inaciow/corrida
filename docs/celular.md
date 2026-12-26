@@ -29,10 +29,16 @@ No celular:
 
 1. Abre o site no navegador, **Aparelhos** > **Ligar celular**. A configuração é copiada.
 2. No app Corrida, **Colar configuração**.
-3. **Ligar o serviço** e ativa o Corrida em acessibilidade. Se o Android recusar, abre as informações do app, menu de três pontos, **Permitir configurações restritas**, e tenta de novo.
-4. Marca os apps que travam. Twitter, YouTube, Instagram e Pinterest travam sempre, inclusive as versões modificadas (ReVanced, Morphe). YouTube Music fica de fora.
+3. Confere a lista de apps. Redes, vídeos e jogos já vêm marcados.
+4. **Ligar a trava** e ativa o Corrida em acessibilidade. Se o Android recusar, abre as informações do app, menu de três pontos, **Permitir configurações restritas**, e tenta de novo.
 
-Enquanto estiver travado, não dá para desmarcar um app.
+## Quais apps travam
+
+- **Sempre:** Twitter, YouTube, Instagram e Pinterest, inclusive as versões modificadas (Vanced, ReVanced, Morphe). Não dá para desmarcar.
+- **Já vêm marcados:** o que o Android classifica como jogo, rede social ou vídeo, e os nomes da lista `DISTRAI`.
+- **Nunca vêm marcados:** Snapchat, mensagens e música (lista `NUNCA`).
+
+As listas estão em `Parecidos.java`. Com a trava ligada e a leitura atrasada, não dá para desmarcar um app.
 
 ## Arquivos
 
@@ -40,14 +46,16 @@ Enquanto estiver travado, não dá para desmarcar um app.
 |---|---|
 | `Vigia.java` | o serviço: percebe o app ou site e expulsa |
 | `Placar.java` | lê o Firebase e guarda o último estado |
-| `Conta.java` | a mesma conta do site e do PC |
+| `Pessoa.java`, `Regra.java` | a mesma conta do site e do PC |
+| `Apps.java` | os apps instalados e quais travam |
 | `Sites.java` | lista de sites |
-| `Parecidos.java` | apps que travam sempre, pelo nome do pacote |
-| `Tela.java` | a tela do app |
+| `Parecidos.java` | que apps travam, pelo nome do pacote |
+| `Tela.java` | a tela do app; o desenho está em `res/layout` |
 
 ## Limites
 
 - O endereço é lido na barra do navegador. Funciona no Fennec, Firefox e IronFox e no Chrome, Brave, Edge e Vivaldi. Se uma atualização mudar a barra, o bloqueio de sites para e o de apps continua. Os nomes estão no começo de `Vigia.java`.
 - App instalado depois só é notado quando o Corrida é aberto de novo.
+- Enquanto um balão de dica do navegador cobre a tela, o endereço não é visto. A trava age quando ele fecha.
 - Outros navegadores não são vistos. Dá para marcar o navegador inteiro na lista de apps.
 - Dá para desligar o serviço nas configurações. A trava atrapalha o impulso, não é um cofre.

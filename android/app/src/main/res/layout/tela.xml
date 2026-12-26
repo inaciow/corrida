@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/situacao"
+            style="@style/Texto"
+            android:accessibilityHeading="true"
+            android:textSize="36sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/saldo"
+            style="@style/Texto"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/meta"
+            style="@style/Texto.Fraco" />
+
+        <TextView
+            android:id="@+id/aviso"
+            style="@style/Texto"
+            android:layout_marginTop="12dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/alerta" />
+
+        <LinearLayout
+            android:id="@+id/configurar"
+            style="@style/Cartao">
+
+            <TextView
+                style="@style/Texto"
+                android:text="@string/configurar"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Texto.Fraco"
+                android:layout_marginTop="4dp"
+                android:text="@string/configurar_como" />
+
+            <Button
+                android:id="@+id/site"
+                style="@style/Botao"
+                android:text="@string/abrir_site" />
+
+            <Button
+                android:id="@+id/colar"
+                style="@style/Botao.Leve"
+                android:text="@string/colar" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ligar"
+            style="@style/Cartao">
+
+            <TextView
+                style="@style/Texto"
+                android:text="@string/ligar"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Texto.Fraco"
+                android:layout_marginTop="4dp"
+                android:text="@string/ligar_como" />
+
+            <Button
+                android:id="@+id/acessibilidade"
+                style="@style/Botao"
+                android:text="@string/abrir_acessibilidade" />
+
+            <Button
+                android:id="@+id/info"
+                style="@style/Botao.Leve"
+                android:text="@string/abrir_info" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/placar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Texto.Titulo"
+                android:text="@string/placar" />
+
+            <LinearLayout
+                android:id="@+id/gente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/conferir"
+                style="@style/Botao.Leve"
+                android:text="@string/conferir" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Texto.Titulo"
+            android:text="@string/apps" />
+
+        <TextView
+            style="@style/Texto.Fraco"
+            android:text="@string/apps_como" />
+
+        <LinearLayout
+            android:id="@+id/apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/mandar"
+            style="@style/Botao.Leve"
+            android:text="@string/mandar" />
+    </LinearLayout>
+</ScrollView>

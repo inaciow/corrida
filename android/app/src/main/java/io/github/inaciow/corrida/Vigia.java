@@ -11,9 +11,11 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.Toast;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -35,7 +37,7 @@ public class Vigia extends AccessibilityService {
     private final ExecutorService fila = Executors.newSingleThreadExecutor();
     private final Handler tela = new Handler(Looper.getMainLooper());
     private final SharedPreferences.OnSharedPreferenceChangeListener mudou = (p, chave) -> {
-        if ("apps".equals(chave)) escolhe();
+        if (chave != null && chave.startsWith(Apps.CHAVE)) escolhe();
     };
     private static Vigia ativo;
     private Placar placar;
@@ -56,7 +58,7 @@ public class Vigia extends AccessibilityService {
     }
 
     private void escolhe() {
-        apps = placar.apps();
+        apps = new Apps(this, placar.prefs()).marcados();
         Set<String> todos = new TreeSet<>(apps);
         todos.addAll(CHROMES);
         todos.addAll(FIREFOXES);
@@ -89,15 +91,14 @@ public class Vigia extends AccessibilityService {
             tela.post(() -> {
                 buscando = false;
                 boolean agora = placar.travado();
-                if (antes && !agora) avisa("Liberado, pode abrir de novo.");
+                if (antes && !agora) avisa(getString(R.string.liberou));
                 if (!antes && agora && naFrente(pacote)) expulsa(pacote);
             });
         });
     }
 
     private boolean naFrente(String pacote) {
-        AccessibilityNodeInfo raiz = getRootInActiveWindow();
-        if (raiz == null || !pacote.contentEquals(raiz.getPackageName())) return false;
+        if (janelas(pacote).isEmpty()) return false;
         return apps.contains(pacote) || emSiteProibido(pacote);
     }
 
@@ -105,7 +106,8 @@ public class Vigia extends AccessibilityService {
         long agora = SystemClock.elapsedRealtime();
         if (agora - ultimo < PAUSA) return;
         ultimo = agora;
-        avisa(String.format("Travado: faltam %.0f%% de um livro.", Math.ceil(placar.falta() * 100)));
+        int n = Regra.paginas(placar.falta());
+        avisa(getResources().getQuantityString(R.plurals.para_liberar, n, n));
         if (apps.contains(pacote)) {
             performGlobalAction(GLOBAL_ACTION_HOME);
         } else {
@@ -122,9 +124,22 @@ public class Vigia extends AccessibilityService {
     private boolean emSiteProibido(String pacote) {
         boolean firefox = FIREFOXES.contains(pacote);
         if (!firefox && !CHROMES.contains(pacote)) return false;
-        AccessibilityNodeInfo raiz = getRootInActiveWindow();
-        if (raiz == null || !pacote.contentEquals(raiz.getPackageName())) return false;
-        if (firefox) return barraFirefox(raiz);
+        for (AccessibilityNodeInfo raiz : janelas(pacote)) {
+            if (firefox ? barraFirefox(raiz) : barraChrome(raiz, pacote)) return true;
+        }
+        return false;
+    }
+
+    private List<AccessibilityNodeInfo> janelas(String pacote) {
+        List<AccessibilityNodeInfo> raizes = new ArrayList<>();
+        for (AccessibilityWindowInfo j : getWindows()) {
+            AccessibilityNodeInfo raiz = j.getRoot();
+            if (raiz != null && pacote.contentEquals(String.valueOf(raiz.getPackageName()))) raizes.add(raiz);
+        }
+        return raizes;
+    }
+
+    private static boolean barraChrome(AccessibilityNodeInfo raiz, String pacote) {
         List<AccessibilityNodeInfo> barra = raiz.findAccessibilityNodeInfosByViewId(pacote + ":id/url_bar");
         return !barra.isEmpty() && proibido(barra.get(0));
     }

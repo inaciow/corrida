@@ -13,6 +13,7 @@ local socketutil = require("socketutil")
 
 local LOGIN = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="
 local BANCO = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents"
+local LETRAS = 1500
 
 local Corrida = WidgetContainer:extend{
     name = "corrida",
@@ -43,6 +44,21 @@ function Corrida:addToMainMenu(menu)
     }
 end
 
+function Corrida:paginas()
+    local doc = self.ui.document
+    if doc.info.has_pages then return doc:getPageCount() end
+    if doc:hasPageMapDocumentProvided() and doc:isPageMapDocumentProvided() then
+        local maior = 0
+        for _, p in ipairs(doc:getPageMap()) do
+            maior = math.max(maior, tonumber(p.label) or 0)
+        end
+        if maior > 0 then return maior end
+    end
+    local texto = doc:getTextFromXPointers(doc:getPageXPointer(1), doc:getPageXPointer(doc:getPageCount())) or ""
+    local _, letras = texto:gsub("[^\128-\191]", "")
+    return letras > 0 and math.ceil(letras / LETRAS) or nil
+end
+
 function Corrida:anota()
     local md5 = self.ui.doc_settings:readSetting("partial_md5_checksum")
     if not md5 then return end
@@ -50,9 +66,14 @@ function Corrida:anota()
     local ate = math.floor(modulo:getLastPercent() * 10000 + 0.5) / 10000
     local id = "k" .. md5
     local enviado = self.fila:readSetting("enviado", {})
-    if enviado[id] == ate then return end
+    local paginado = self.fila:readSetting("paginado", {})
+    if enviado[id] == ate and paginado[id] then return end
     local livros = self.fila:readSetting("livros", {})
     livros[id] = { titulo = self.ui.doc_props.display_title or "Sem título", ate = ate }
+    if not paginado[id] then
+        local ok, n = pcall(self.paginas, self)
+        livros[id].paginas = ok and n or nil
+    end
     self.fila:flush()
 end
 
@@ -86,6 +107,7 @@ function Corrida:pacote()
         local campos = {
             titulo = { stringValue = l.titulo },
             ate = { doubleValue = l.ate },
+            paginas = l.paginas and { doubleValue = l.paginas },
         }
         for campo in pairs(campos) do
             table.insert(mascara, "livros." .. id .. "." .. campo)
@@ -125,7 +147,11 @@ function Corrida:manda()
     if not ok then return false, erro end
 
     local enviado = self.fila:readSetting("enviado", {})
-    for id, l in pairs(livros) do enviado[id] = l.ate end
+    local paginado = self.fila:readSetting("paginado", {})
+    for id, l in pairs(livros) do
+        enviado[id] = l.ate
+        paginado[id] = true
+    end
     self.fila:saveSetting("livros", {})
     self.fila:flush()
     return true

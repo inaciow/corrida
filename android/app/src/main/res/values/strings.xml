@@ -2,4 +2,56 @@
 <resources>
     <string name="nome">Corrida</string>
     <string name="vigia">Percebe quando um app ou site da lista abre e, se a leitura estiver atrasada, fecha.</string>
+
+    <string name="configurar">Ligar este celular ao placar</string>
+    <string name="configurar_como">1. Abre o site e entra com a tua conta.\n2. Em Aparelhos, toca em Ligar celular. Isso copia a configuração.\n3. Volta aqui e cola.</string>
+    <string name="abrir_site">Abrir o site</string>
+    <string name="colar">Colar configuração</string>
+    <string name="copia_antes">Não achei a configuração copiada. No site, abre Aparelhos e toca em Ligar celular.</string>
+
+    <string name="ligar">Ligar a trava</string>
+    <string name="ligar_como">Confere antes a lista de apps lá embaixo. Com a trava ligada, só dá para desmarcar um app depois de liberar.\n\nNa tela que abrir, procura Corrida e ativa. Se o Android recusar, abre as informações do app, toca nos três pontos, em Permitir configurações restritas, e tenta de novo.</string>
+    <string name="abrir_acessibilidade">Ligar a trava</string>
+    <string name="abrir_info">Informações do app</string>
+
+    <string name="conferindo">Conferindo…</string>
+    <string name="travado">Travado</string>
+    <string name="liberado">Liberado</string>
+    <string name="sem_regra">Falta escolher a regra no site.</string>
+    <string name="sem_resposta">Sem resposta do placar. Vale o último resultado.</string>
+    <string name="meta">Precisa de %1$d no total, %2$s × as de %3$s.</string>
+    <string name="liberou">Liberado, pode abrir de novo.</string>
+    <plurals name="para_liberar">
+        <item quantity="one">Para liberar: %d página</item>
+        <item quantity="many">Para liberar: %d páginas</item>
+        <item quantity="other">Para liberar: %d páginas</item>
+    </plurals>
+    <plurals name="de_sobra">
+        <item quantity="one">De sobra: %d página</item>
+        <item quantity="many">De sobra: %d páginas</item>
+        <item quantity="other">De sobra: %d páginas</item>
+    </plurals>
+
+    <string name="placar">Placar</string>
+    <plurals name="paginas">
+        <item quantity="one">%d página</item>
+        <item quantity="many">%d páginas</item>
+        <item quantity="other">%d páginas</item>
+    </plurals>
+    <plurals name="terminados">
+        <item quantity="one">%d livro terminado</item>
+        <item quantity="many">%d livros terminados</item>
+        <item quantity="other">%d livros terminados</item>
+    </plurals>
+    <string name="ver_livros">%s · ver livros</string>
+    <string name="sem_livros">Nenhum livro ainda.</string>
+    <string name="terminado">Terminado</string>
+    <string name="livro">%1$s · %2$d de %3$d páginas</string>
+    <string name="livro_sem_total">%s · falta o total de páginas</string>
+
+    <string name="apps">Apps que travam</string>
+    <string name="apps_como">Redes, vídeos e jogos já vêm marcados. O Snapchat e os apps de mensagem ficam de fora.</string>
+    <string name="sempre">Trava sempre</string>
+    <string name="mandar">Mandar a lista de apps</string>
+    <string name="conferir">Conferir agora</string>
 </resources>

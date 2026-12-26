@@ -1,11 +1,9 @@
 package io.github.inaciow.corrida;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -15,11 +13,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
+import java.util.List;
 
 final class Placar {
     static final String SITE = "https://inaciow.github.io/corrida/";
@@ -29,39 +26,17 @@ final class Placar {
     private static final String BANCO =
         "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/";
 
-    private final Context c;
+    static final class SemRegra extends IOException {
+    }
+
     private final SharedPreferences p;
 
     Placar(Context c) {
-        this.c = c;
         p = c.getSharedPreferences("corrida", Context.MODE_PRIVATE);
     }
 
     SharedPreferences prefs() {
         return p;
-    }
-
-    Set<String> apps() {
-        Set<String> todos = new HashSet<>(p.getStringSet("apps", Set.of()));
-        for (String pacote : instalados().values()) {
-            if (Parecidos.trava(pacote)) todos.add(pacote);
-        }
-        return todos;
-    }
-
-    Map<String, String> instalados() {
-        PackageManager pm = c.getPackageManager();
-        Map<String, String> nomes = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        Intent abre = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        for (ResolveInfo r : pm.queryIntentActivities(abre, 0)) {
-            String pacote = r.activityInfo.packageName;
-            if (!pacote.equals(c.getPackageName())) nomes.put(r.loadLabel(pm) + "\n" + pacote, pacote);
-        }
-        return nomes;
-    }
-
-    void apps(Set<String> novos) {
-        p.edit().putStringSet("apps", novos).apply();
     }
 
     void configura(String texto) throws JSONException {
@@ -75,7 +50,7 @@ final class Placar {
     }
 
     boolean travado() {
-        return Conta.trava(falta());
+        return Regra.trava(falta());
     }
 
     double falta() {
@@ -86,6 +61,22 @@ final class Placar {
         return Math.abs(System.currentTimeMillis() - p.getLong("quando", 0));
     }
 
+    List<Pessoa> gente() {
+        try {
+            return pessoas(new JSONArray(p.getString("gente", "[]")));
+        } catch (JSONException e) {
+            return List.of();
+        }
+    }
+
+    Regra regra() {
+        try {
+            return regra(new JSONObject(p.getString("regra", "{}")), gente());
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
     void atualiza() throws IOException, JSONException {
         JSONObject c = new JSONObject(p.getString("cfg", "{}"));
         String token = pede(LOGIN + c.getString("chave"), null, new JSONObject()
@@ -94,29 +85,57 @@ final class Placar {
             .put("returnSecureToken", true)).getString("idToken");
 
         String banco = String.format(BANCO, c.getString("projeto"));
-        JSONObject regra = pede(banco + "regra/atual", token, null).getJSONObject("fields");
-        double falta = Conta.falta(
-            numero(regra, "fator"),
-            livros(banco, token, regra.getJSONObject("quem").getString("stringValue")),
-            livros(banco, token, regra.getJSONObject("contra").getString("stringValue")));
+        JSONArray docs = pede(banco + "gente?pageSize=100", token, null).getJSONArray("documents");
+        p.edit().putString("gente", docs.toString()).apply();
 
+        JSONObject regra = pede(banco + "regra/atual", token, null);
+        Regra r = regra(regra, pessoas(docs));
         p.edit()
-            .putLong("falta", Double.doubleToLongBits(falta))
+            .putString("regra", regra.toString())
+            .putLong("falta", Double.doubleToLongBits(r.falta()))
             .putLong("quando", System.currentTimeMillis())
             .apply();
     }
 
-    private static double[] livros(String banco, String token, String id) throws IOException, JSONException {
-        JSONObject todos = pede(banco + "gente/" + id, token, null)
-            .getJSONObject("fields").getJSONObject("livros").getJSONObject("mapValue").optJSONObject("fields");
-        if (todos == null) return new double[0];
-        double[] lista = new double[todos.length()];
-        int n = 0;
+    private static Regra regra(JSONObject doc, List<Pessoa> gente) throws JSONException {
+        JSONObject c = doc.getJSONObject("fields");
+        return new Regra(acha(gente, c, "quem"), acha(gente, c, "contra"), numero(c, "fator"));
+    }
+
+    private static Pessoa acha(List<Pessoa> gente, JSONObject c, String campo) throws JSONException {
+        String id = texto(c, campo);
+        for (Pessoa p : gente) if (p.id().equals(id)) return p;
+        throw new JSONException("falta " + campo);
+    }
+
+    private static List<Pessoa> pessoas(JSONArray docs) throws JSONException {
+        List<Pessoa> gente = new ArrayList<>();
+        for (int i = 0; i < docs.length(); i++) {
+            JSONObject doc = docs.getJSONObject(i);
+            JSONObject c = doc.getJSONObject("fields");
+            String caminho = doc.getString("name");
+            gente.add(new Pessoa(caminho.substring(caminho.lastIndexOf('/') + 1), texto(c, "nome"), livros(c)));
+        }
+        gente.sort(Comparator.comparingDouble(Pessoa::total).reversed());
+        return gente;
+    }
+
+    private static List<Pessoa.Livro> livros(JSONObject pessoa) throws JSONException {
+        List<Pessoa.Livro> lista = new ArrayList<>();
+        JSONObject todos = pessoa.getJSONObject("livros").getJSONObject("mapValue").optJSONObject("fields");
+        if (todos == null) return lista;
         for (Iterator<String> i = todos.keys(); i.hasNext(); ) {
             JSONObject l = todos.getJSONObject(i.next()).getJSONObject("mapValue").getJSONObject("fields");
-            lista[n++] = numero(l, "ate");
+            lista.add(new Pessoa.Livro(texto(l, "titulo"), numero(l, "ate"), numero(l, "paginas")));
         }
+        lista.sort(Comparator.comparing((Pessoa.Livro l) -> l.ate() >= 1)
+            .thenComparing(Comparator.comparingDouble(Pessoa.Livro::ate).reversed()));
         return lista;
+    }
+
+    private static String texto(JSONObject campos, String nome) {
+        JSONObject v = campos.optJSONObject(nome);
+        return v == null ? "" : v.optString("stringValue");
     }
 
     private static double numero(JSONObject campos, String nome) {
@@ -135,7 +154,9 @@ final class Placar {
                 con.setRequestProperty("Content-Type", "application/json");
                 con.getOutputStream().write(corpo.toString().getBytes(StandardCharsets.UTF_8));
             }
-            if (con.getResponseCode() != 200) throw new IOException("resposta " + con.getResponseCode());
+            int cod = con.getResponseCode();
+            if (cod == 404) throw new SemRegra();
+            if (cod != 200) throw new IOException("resposta " + cod);
             try (InputStream in = con.getInputStream()) {
                 ByteArrayOutputStream tudo = new ByteArrayOutputStream();
                 byte[] parte = new byte[8192];

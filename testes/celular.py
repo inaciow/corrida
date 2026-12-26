@@ -17,13 +17,13 @@ def roda(*args):
 
 
 def livros(d):
-    return ','.join(str(l['ate']) for l in d.values())
+    return ','.join(f"{l['ate']}:{l.get('paginas', 0)}" for l in d.values())
 
 
 class Celular(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Conta.java', FONTE / 'Sites.java', FONTE / 'Parecidos.java'])
+        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Pessoa.java', FONTE / 'Regra.java', FONTE / 'Sites.java', FONTE / 'Parecidos.java'])
 
     def test_casos(self):
         for c in json.loads((AQUI / 'casos.json').read_text()):
@@ -33,14 +33,15 @@ class Celular(unittest.TestCase):
                 self.assertEqual(trava == 'true', c['travado'])
 
     def test_sites(self):
-        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar']
+        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'old.reddit.com/r/a', 'www.tiktok.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar']
         nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', ' wikipedia.org. Pesquisar ou digitar endereço', 'inaciow.github.io/corrida']
         self.assertEqual(roda('site', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
 
     def test_apps(self):
-        sim = ['com.google.android.youtube', 'app.revanced.android.youtube', 'app.morphe.android.youtube', 'com.twitter.android', 'com.instagram.android', 'com.pinterest']
-        nao = ['com.google.android.apps.youtube.music', 'app.revanced.android.apps.youtube.music', 'com.snapchat.android', 'com.whatsapp', 'org.mozilla.fennec_fdroid']
+        sim = ['com.google.android.youtube', 'app.revanced.android.youtube', 'app.morphe.android.youtube', 'com.twitter.android', 'com.instagram.android', 'com.pinterest', 'com.zhiliaoapp.musically', 'com.vanced.android.youtube', 'app.morphe.android.reddit', 'com.facebook.katana', 'tv.twitch.android.app', 'com.hbo.hbonow', 'com.amazon.avod.thirdpartyclient', 'com.einnovation.temu']
+        nao = ['com.google.android.apps.youtube.music', 'app.revanced.android.apps.youtube.music', 'com.snapchat.android', 'com.whatsapp', 'com.google.android.googlequicksearchbox', 'org.mozilla.fennec_fdroid']
         self.assertEqual(roda('app', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
+        self.assertEqual(roda('categoria', 'com.jogo.qualquer', *nao[:4], 'org.telegram.messenger'), ['true'] + ['false'] * 5)
 
 
 if __name__ == '__main__':

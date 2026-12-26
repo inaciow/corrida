@@ -20,7 +20,8 @@ O mesmo plugin serve no KOReader do Android. Com o mesmo arquivo EPUB, os dois a
 
 ## Bom saber
 
-- O Kindle manda só a porcentagem. Na primeira vez de cada livro, põe o **Total** de páginas no site; sem ele o livro não conta.
+- O total de páginas não depende da fonte nem do tamanho da tela. Se o EPUB traz a lista de páginas da edição impressa, vale ela. Se não traz, cada 1.500 letras contam como uma página, o mesmo padrão do KOReader.
+- O total vai uma vez por livro. Se for corrigido no site depois, o Kindle não mexe mais nele.
 - Vale a última posição. Voltar páginas diminui o total, e reabrir do começo um livro terminado faz ele deixar de contar.
 - Muito livro acaba antes de 100%, por causa das páginas finais. Nesse caso, usa **Terminei** no site.
 - Não adiciona no site um livro que vem do Kindle, senão ele conta duas vezes.
