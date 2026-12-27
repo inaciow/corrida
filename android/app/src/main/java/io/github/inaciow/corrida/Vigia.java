@@ -32,18 +32,24 @@ public class Vigia extends AccessibilityService {
     private static final String BARRA_ANTIGA = ":id/mozac_browser_toolbar_url_view";
     private static final long VALIDADE = 60_000;
     private static final long VALIDADE_TRAVADO = 3_000;
-    private static final long PAUSA = 2_000;
+    private static final long PAUSA_APP = 500;
+    private static final long PAUSA_SITE = 2_000;
+    private static final int INSISTE = 5;
 
     private final ExecutorService fila = Executors.newSingleThreadExecutor();
     private final Handler tela = new Handler(Looper.getMainLooper());
     private final SharedPreferences.OnSharedPreferenceChangeListener mudou = (p, chave) -> {
-        if (chave != null && chave.startsWith(Apps.CHAVE)) escolhe();
+        if (chave != null && (chave.startsWith(Apps.CHAVE) || chave.equals(Sites.CHAVE))) escolhe();
     };
+    private final Runnable olha = this::olha;
     private static Vigia ativo;
     private Placar placar;
     private Set<String> apps = Set.of();
+    private Set<String> sites = Set.of();
     private boolean buscando;
     private long ultimo;
+    private int vezes;
+    private String expulso;
 
     @Override
     protected void onServiceConnected() {
@@ -59,6 +65,7 @@ public class Vigia extends AccessibilityService {
 
     private void escolhe() {
         apps = new Apps(this, placar.prefs()).marcados();
+        sites = new Sites(placar.prefs()).meus();
         Set<String> todos = new TreeSet<>(apps);
         todos.addAll(CHROMES);
         todos.addAll(FIREFOXES);
@@ -72,8 +79,9 @@ public class Vigia extends AccessibilityService {
         if (placar == null || e.getPackageName() == null) return;
         String pacote = e.getPackageName().toString();
         boolean abriu = e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-        if (!(abriu && apps.contains(pacote)) && !emSiteProibido(pacote)) return;
         boolean travado = placar.travado();
+        boolean pego = apps.contains(pacote) ? abriu || travado && naFrente(pacote) : emSiteProibido(pacote);
+        if (!pego) return;
         if (travado) expulsa(pacote);
         if (placar.idade() > (travado ? VALIDADE_TRAVADO : VALIDADE)) busca(pacote);
     }
@@ -98,23 +106,39 @@ public class Vigia extends AccessibilityService {
     }
 
     private boolean naFrente(String pacote) {
-        if (janelas(pacote).isEmpty()) return false;
-        return apps.contains(pacote) || emSiteProibido(pacote);
+        return apps.contains(pacote) ? !janelas(pacote).isEmpty() : emSiteProibido(pacote);
+    }
+
+    private void olha() {
+        String pacote = expulso;
+        if (placar.travado() && naFrente(pacote) && vezes < INSISTE) {
+            vezes++;
+            if (apps.contains(pacote)) performGlobalAction(GLOBAL_ACTION_HOME);
+            expulsa(pacote);
+        } else {
+            vezes = 0;
+        }
     }
 
     private void expulsa(String pacote) {
+        boolean app = apps.contains(pacote);
+        long pausa = app ? PAUSA_APP : PAUSA_SITE;
         long agora = SystemClock.elapsedRealtime();
-        if (agora - ultimo < PAUSA) return;
+        if (pacote.equals(expulso) && agora - ultimo < pausa) return;
         ultimo = agora;
-        int n = Regra.paginas(placar.falta());
-        avisa(getResources().getQuantityString(R.plurals.para_liberar, n, n));
-        if (apps.contains(pacote)) {
-            performGlobalAction(GLOBAL_ACTION_HOME);
+        expulso = pacote;
+        if (app) {
+            startActivity(new Intent(this, Tela.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_TASK_ON_HOME));
         } else {
+            int n = Regra.paginas(placar.falta());
+            avisa(getResources().getQuantityString(R.plurals.para_liberar, n, n));
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Placar.SITE))
                 .setPackage(pacote)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
+        tela.removeCallbacks(olha);
+        tela.postDelayed(olha, pausa);
     }
 
     private void avisa(String texto) {
@@ -133,18 +157,19 @@ public class Vigia extends AccessibilityService {
     private List<AccessibilityNodeInfo> janelas(String pacote) {
         List<AccessibilityNodeInfo> raizes = new ArrayList<>();
         for (AccessibilityWindowInfo j : getWindows()) {
+            if (j.isInPictureInPictureMode()) continue;
             AccessibilityNodeInfo raiz = j.getRoot();
             if (raiz != null && pacote.contentEquals(String.valueOf(raiz.getPackageName()))) raizes.add(raiz);
         }
         return raizes;
     }
 
-    private static boolean barraChrome(AccessibilityNodeInfo raiz, String pacote) {
+    private boolean barraChrome(AccessibilityNodeInfo raiz, String pacote) {
         List<AccessibilityNodeInfo> barra = raiz.findAccessibilityNodeInfosByViewId(pacote + ":id/url_bar");
         return !barra.isEmpty() && proibido(barra.get(0));
     }
 
-    private static boolean barraFirefox(AccessibilityNodeInfo raiz) {
+    private boolean barraFirefox(AccessibilityNodeInfo raiz) {
         ArrayDeque<AccessibilityNodeInfo> nos = new ArrayDeque<>();
         nos.add(raiz);
         for (int i = 0; i < 400 && !nos.isEmpty(); i++) {
@@ -160,7 +185,7 @@ public class Vigia extends AccessibilityService {
         return false;
     }
 
-    private static boolean algumProibido(AccessibilityNodeInfo no) {
+    private boolean algumProibido(AccessibilityNodeInfo no) {
         if (proibido(no)) return true;
         for (int f = 0; f < no.getChildCount(); f++) {
             AccessibilityNodeInfo filho = no.getChild(f);
@@ -169,8 +194,8 @@ public class Vigia extends AccessibilityService {
         return false;
     }
 
-    private static boolean proibido(AccessibilityNodeInfo no) {
-        return Sites.algum(texto(no.getText())) || Sites.algum(texto(no.getContentDescription()));
+    private boolean proibido(AccessibilityNodeInfo no) {
+        return Endereco.trava(texto(no.getText()), sites) || Endereco.trava(texto(no.getContentDescription()), sites);
     }
 
     private static String texto(CharSequence t) {
@@ -185,6 +210,7 @@ public class Vigia extends AccessibilityService {
     public void onDestroy() {
         if (placar != null) placar.prefs().unregisterOnSharedPreferenceChangeListener(mudou);
         ativo = null;
+        tela.removeCallbacks(olha);
         fila.shutdownNow();
         super.onDestroy();
     }

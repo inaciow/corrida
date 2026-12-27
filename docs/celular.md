@@ -2,8 +2,9 @@
 
 `android/` é um app sem nenhuma biblioteca de fora. Ele usa o serviço de acessibilidade do Android, que avisa quando um app da lista abre. Só nessa hora ele confere o placar, então nada fica consultando a internet em segundo plano.
 
-- **App da lista:** volta para a tela inicial.
-- **Site da lista:** abre o placar no lugar, no mesmo navegador.
+- **App da lista:** abre o Corrida no lugar.
+- **Site da lista:** abre o placar numa aba nova do mesmo navegador.
+- Depois de fechar, ele olha de novo (meio segundo depois no app, dois no site). Se a pessoa voltou, fecha outra vez.
 - Travado, ele pergunta ao Firebase toda vez que tu tenta abrir algo da lista, e avisa quando liberou. Liberado, pergunta no máximo uma vez por minuto. Sem internet, vale o último estado.
 
 Precisa do Android 10 ou mais novo.
@@ -40,6 +41,11 @@ No celular:
 
 As listas estão em `Parecidos.java`. Com a trava ligada e a leitura atrasada, não dá para desmarcar um app.
 
+## Quais sites travam
+
+- **Sempre:** as redes da lista `SEMPRE`, em `Endereco.java`.
+- **Os teus:** em **Sites que travam**, no app. Pode ser o site inteiro (`exemplo.com`) ou uma parte (`exemplo.com/jogo`). Travado, dá para adicionar, mas não para tirar.
+
 ## Arquivos
 
 | Arquivo | O que faz |
@@ -48,7 +54,8 @@ As listas estão em `Parecidos.java`. Com a trava ligada e a leitura atrasada, n
 | `Placar.java` | lê o Firebase e guarda o último estado |
 | `Pessoa.java`, `Regra.java` | a mesma conta do site e do PC |
 | `Apps.java` | os apps instalados e quais travam |
-| `Sites.java` | lista de sites |
+| `Sites.java` | os sites que a pessoa adicionou |
+| `Endereco.java` | entende um endereço e diz se ele trava |
 | `Parecidos.java` | que apps travam, pelo nome do pacote |
 | `Tela.java` | a tela do app; o desenho está em `res/layout` |
 

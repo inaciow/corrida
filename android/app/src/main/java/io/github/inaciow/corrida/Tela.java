@@ -11,6 +11,8 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Switch;
@@ -34,12 +36,14 @@ public class Tela extends Activity {
     private final Set<String> abertos = new HashSet<>();
     private Placar placar;
     private Apps apps;
+    private Sites sites;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         placar = new Placar(this);
         apps = new Apps(this, placar.prefs());
+        sites = new Sites(placar.prefs());
         setContentView(R.layout.tela);
         avisa(0);
         toque(R.id.site, () -> abre(new Intent(Intent.ACTION_VIEW, Uri.parse(Placar.SITE))));
@@ -49,6 +53,11 @@ public class Tela extends Activity {
             Uri.fromParts("package", getPackageName(), null))));
         toque(R.id.conferir, this::confere);
         toque(R.id.mandar, this::manda);
+        toque(R.id.por, this::poeSite);
+        ((EditText) findViewById(R.id.endereco)).setOnEditorActionListener((v, acao, tecla) -> {
+            poeSite();
+            return true;
+        });
     }
 
     @Override
@@ -56,6 +65,7 @@ public class Tela extends Activity {
         super.onResume();
         Vigia.escolheDeNovo();
         pinta();
+        pintaSites();
         pintaApps();
         if (placar.configurado()) confere();
     }
@@ -134,6 +144,34 @@ public class Tela extends Activity {
         return v;
     }
 
+    private void pintaSites() {
+        ViewGroup lista = findViewById(R.id.sites);
+        lista.removeAllViews();
+        boolean preso = placar.travado() && ligado();
+        for (String site : sites.meus()) {
+            View v = getLayoutInflater().inflate(R.layout.site, lista, false);
+            escreve(v, R.id.nome, site);
+            Button tira = v.findViewById(R.id.tirar);
+            tira.setContentDescription(getString(R.string.tirar_site, site));
+            tira.setVisibility(preso ? View.GONE : View.VISIBLE);
+            tira.setOnClickListener(x -> {
+                sites.tira(site);
+                pintaSites();
+            });
+            lista.addView(v);
+        }
+    }
+
+    private void poeSite() {
+        EditText campo = findViewById(R.id.endereco);
+        if (sites.poe(campo.getText().toString())) {
+            campo.setText("");
+            pintaSites();
+        } else {
+            campo.setError(getString(R.string.site_errado));
+        }
+    }
+
     private void pintaApps() {
         fila.execute(() -> {
             List<Apps.App> todos = apps.todos();
@@ -197,6 +235,7 @@ public class Tela extends Activity {
             runOnUiThread(() -> {
                 avisa(aviso);
                 pinta();
+                pintaSites();
                 pintaApps();
             });
         });

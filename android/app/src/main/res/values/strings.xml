@@ -49,6 +49,14 @@
     <string name="livro">%1$s · %2$d de %3$d páginas</string>
     <string name="livro_sem_total">%s · falta o total de páginas</string>
 
+    <string name="sites">Sites que travam</string>
+    <string name="sites_como">Twitter, YouTube, Instagram, Pinterest e outras redes já travam. Põe aqui os teus. Travado, dá para adicionar, mas não para tirar.</string>
+    <string name="endereco">Endereço do site</string>
+    <string name="por">Adicionar site</string>
+    <string name="tirar">Tirar</string>
+    <string name="tirar_site">Tirar %s</string>
+    <string name="site_errado">Escreve o endereço, como exemplo.com</string>
+
     <string name="apps">Apps que travam</string>
     <string name="apps_como">Redes, vídeos e jogos já vêm marcados. O Snapchat e os apps de mensagem ficam de fora.</string>
     <string name="sempre">Trava sempre</string>

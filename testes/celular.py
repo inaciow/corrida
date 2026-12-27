@@ -23,7 +23,7 @@ def livros(d):
 class Celular(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Pessoa.java', FONTE / 'Regra.java', FONTE / 'Sites.java', FONTE / 'Parecidos.java'])
+        subprocess.check_call([BIN / 'javac', '-d', PASTA.name, AQUI / 'Celular.java', FONTE / 'Pessoa.java', FONTE / 'Regra.java', FONTE / 'Endereco.java', FONTE / 'Parecidos.java'])
 
     def test_casos(self):
         for c in json.loads((AQUI / 'casos.json').read_text()):
@@ -33,8 +33,8 @@ class Celular(unittest.TestCase):
                 self.assertEqual(trava == 'true', c['travado'])
 
     def test_sites(self):
-        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'old.reddit.com/r/a', 'www.tiktok.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar']
-        nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', ' wikipedia.org. Pesquisar ou digitar endereço', 'inaciow.github.io/corrida']
+        sim = ['x.com', 'https://m.youtube.com/watch?v=1', 'www.instagram.com/a', 'br.pinterest.com', 'old.reddit.com/r/a', 'www.tiktok.com', 'X.com/home', ' youtube.com. Pesquisar ou digitar endereço', 'https://www.youtube.com/watch?v=1. Buscar', 'krillion.exemplo', 'https://www.Krillion.exemplo/hoje?a=1#b', 'jogos.com/xadrez/1', 'outro.github.io']
+        nao = ['netflix.com', 'fox.com', 'x.com.br', 'google.com/search?q=youtube.com', 'youtube', '', ' wikipedia.org. Pesquisar ou digitar endereço', 'inaciow.github.io/corrida', 'naokrillion.exemplo', 'jogos.com', 'jogos.com/xadrezinho']
         self.assertEqual(roda('site', *sim, *nao), ['true'] * len(sim) + ['false'] * len(nao))
 
     def test_apps(self):

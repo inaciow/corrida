@@ -107,6 +107,37 @@
 
         <TextView
             style="@style/Texto.Titulo"
+            android:text="@string/sites" />
+
+        <TextView
+            style="@style/Texto.Fraco"
+            android:text="@string/sites_como" />
+
+        <LinearLayout
+            android:id="@+id/sites"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <EditText
+            android:id="@+id/endereco"
+            style="@style/Texto"
+            android:layout_marginTop="8dp"
+            android:hint="@string/endereco"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:minHeight="48dp"
+            android:textColorHint="@color/fraco" />
+
+        <Button
+            android:id="@+id/por"
+            style="@style/Botao.Leve"
+            android:text="@string/por" />
+
+        <TextView
+            style="@style/Texto.Titulo"
             android:text="@string/apps" />
 
         <TextView

@@ -1,32 +1,35 @@
 package io.github.inaciow.corrida;
 
-import java.util.List;
-import java.util.Locale;
+import android.content.SharedPreferences;
+
+import java.util.Set;
+import java.util.TreeSet;
 
 final class Sites {
-    private static final List<String> LISTA = List.of(
-        "twitter.com", "x.com",
-        "youtube.com", "youtu.be", "youtube-nocookie.com",
-        "instagram.com",
-        "pinterest.com", "tiktok.com", "reddit.com", "facebook.com", "threads.net", "threads.com", "twitch.tv", "kwai.com", "tumblr.com", "bsky.app", "9gag.com", "pinterest.com.br", "pin.it"
-    );
+    static final String CHAVE = "sites";
 
-    static boolean algum(String texto) {
-        if (texto == null) return false;
-        for (String parte : texto.trim().split("\\s+")) {
-            if (proibido(parte.replaceFirst("[.,]+$", ""))) return true;
-        }
-        return false;
+    private final SharedPreferences p;
+
+    Sites(SharedPreferences p) {
+        this.p = p;
     }
 
-    static boolean proibido(String endereco) {
-        if (endereco == null) return false;
-        String host = endereco.trim().toLowerCase(Locale.ROOT)
-            .replaceFirst("^[a-z]+://", "")
-            .replaceFirst("[/?#:\\s].*$", "");
-        for (String site : LISTA) {
-            if (host.equals(site) || host.endsWith("." + site)) return true;
-        }
-        return false;
+    Set<String> meus() {
+        return new TreeSet<>(p.getStringSet(CHAVE, Set.of()));
+    }
+
+    boolean poe(String texto) {
+        String site = Endereco.limpa(texto);
+        if (site == null || Endereco.placar(site)) return false;
+        Set<String> lista = meus();
+        lista.add(site);
+        p.edit().putStringSet(CHAVE, lista).apply();
+        return true;
+    }
+
+    void tira(String site) {
+        Set<String> lista = meus();
+        lista.remove(site);
+        p.edit().putStringSet(CHAVE, lista).apply();
     }
 }

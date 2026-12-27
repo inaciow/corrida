@@ -79,4 +79,4 @@ Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
 - [ ] Pôr o total de páginas nos livros que ainda não têm
 - [ ] Atualizar o plugin no Kindle. O que está lá manda a porcentagem, mas ainda não o total de páginas
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
-- [ ] Instalar o app no celular. Em 26/12/2026 ele foi testado num Android 16 emulado com o Fennec 162, com aba normal e privada
+- [ ] Atualizar o app do celular para a 1.1. A 1.0 está instalada desde 27/12/2026 e deixava escapar quem reabria o app em menos de 2 segundos
