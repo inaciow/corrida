@@ -1,0 +1,60 @@
+.TH CORRIDA 8 2026-12-28 corrida
+.SH NOME
+corrida \- trava as distrações quando a leitura está atrasada
+.SH USO
+.B sudo corrida
+.RB [ ver " | " folga " | " solta ]
+.SH DESCRIÇÃO
+Lê o placar e compara as páginas das duas pessoas da regra. Atrasado, trava Twitter, YouTube, Instagram, a janela anônima e a Steam. Em dia, libera tudo.
+.PP
+O systemd já faz isso a cada 15 minutos. Sem nada, o comando confere e aplica na hora, sem esperar.
+.PP
+Sem internet, fica como estava.
+.SH COMANDOS
+.TP
+.B ver
+Só mostra se está travado e quantas páginas faltam ou sobram.
+.TP
+.B folga
+Libera tudo por 30 minutos seguidos, uma vez por dia. Só funciona travado, e no fim trava de novo sozinho.
+.TP
+.B solta
+Libera tudo, mas só até a próxima conferência.
+.TP
+.B fim
+Usado pelo timer no fim da folga. Trava mesmo sem internet.
+.SH EXEMPLOS
+Acabei de ler e quero liberar agora:
+.PP
+.EX
+sudo corrida
+.EE
+.PP
+Quando é a próxima conferência, e o que as últimas disseram:
+.PP
+.EX
+systemctl list-timers corrida.timer
+journalctl -u corrida
+.EE
+.SH ARQUIVOS
+.TP
+.I /etc/corrida.json
+A conta que lê o placar. Tem senha.
+.TP
+.I /var/lib/corrida.folga
+Quando a última folga começou.
+.TP
+.I ~/corrida
+O código.
+.B sudo pc/instala
+atualiza e
+.B sudo pc/remove
+tira tudo.
+.SH NOTAS
+Com um jogo da Steam aberto, ela só fecha depois do jogo.
+.PP
+A janela anônima só some ou volta quando o navegador é reaberto. Os sites podem levar cerca de um minuto.
+.SH VER TAMBÉM
+.UR https://inaciow.github.io/corrida/
+O placar
+.UE

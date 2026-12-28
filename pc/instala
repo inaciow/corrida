@@ -7,6 +7,7 @@ if [ ! -f /etc/corrida.json ]; then
     exit 1
 fi
 install -m755 corrida /usr/local/bin/corrida
+install -Dm644 corrida.8 /usr/local/share/man/man8/corrida.8
 install -m644 corrida.service corrida.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now corrida.timer

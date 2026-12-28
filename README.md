@@ -78,7 +78,8 @@ O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/f
 Em 27/12/2026 o site está no ar, o Kindle manda o progresso e o celular trava.
 
 - [ ] Atualizar o plugin no Kindle. O que está lá manda a porcentagem, mas ainda não o total de páginas
-- [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
+- [ ] Instalar a trava no laptop, e ver a primeira trava de verdade no PC
 - [ ] Refazer o visual do site com a designer
 - [ ] Pôr o app 1.2, com a meia hora por dia, no celular
+- [x] Trava instalada no PC (28/12/2026)
 - [x] App 1.1 no celular, com a trava funcionando (27/12/2026)

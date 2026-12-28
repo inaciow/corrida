@@ -38,7 +38,7 @@ systemctl list-timers corrida.timer
 journalctl -u corrida
 ```
 
-`ver` só mostra a situação. Sem nada, aplica na hora. `solta` libera tudo, mas o timer trava de novo em até 15 minutos.
+`man corrida` explica cada um (precisa do `man-db`). `ver` só mostra a situação. Sem nada, aplica na hora. `solta` libera tudo, mas o timer trava de novo em até 15 minutos.
 
 ## Meia hora por dia
 
