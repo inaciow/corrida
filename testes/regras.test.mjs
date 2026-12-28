@@ -82,16 +82,20 @@ test('só as duas pessoas da aposta mudam a regra', async () => {
 test('o plugin do Kindle manda as páginas uma vez e respeita a correção feita no site', async () => {
   const pasta = mkdtempSync(join(tmpdir(), 'corrida-'));
   writeFileSync(join(pasta, 'corrida.lua'), 'return { chave = "x", projeto = "demo-corrida", email = "e", senha = "s", dono = "u1" }');
-  const livro = async () => (await le(eu, 'gente/u1')).fields.livros.mapValue.fields.k0a1b2c.mapValue.fields;
-  const roda = pct => execFileSync('luajit', ['testes/kindle.lua', pasta, base, kindle, pct]);
+  const livro = async (id = 'k0a1b2c') => (await le(eu, 'gente/u1')).fields.livros.mapValue.fields[id].mapValue.fields;
+  const roda = (pct, pedidos, md5 = '0a1b2c') => execFileSync('luajit', ['testes/kindle.lua', pasta, base, kindle, pct, md5, pedidos]);
   try {
-    roda('0.28');
+    roda('0.28', 3);
     let l = await livro();
     assert.deepEqual([l.ate.doubleValue, l.titulo.stringValue, l.paginas.doubleValue], [0.28, 'Jogos Vorazes', 374]);
     await grava(eu, 'gente/u1', { livros: { k0a1b2c: { paginas: 400 } }, via: 'site' }, ['livros.k0a1b2c.paginas', 'via']);
-    roda('0.4312');
+    roda('0.4312', 2);
     l = await livro();
     assert.deepEqual([l.ate.doubleValue, l.paginas.doubleValue], [0.4312, 400]);
+    await grava(eu, 'gente/u1', { livros: { kffff: { titulo: 'C', ate: 0.1, paginas: 232 } }, via: 'site' }, ['livros.kffff', 'via']);
+    roda('0.5', 3, 'ffff');
+    l = await livro('kffff');
+    assert.deepEqual([l.ate.doubleValue, l.paginas.doubleValue], [0.5, 232]);
   } finally {
     rmSync(pasta, { recursive: true });
   }
@@ -107,5 +111,5 @@ pc.BANCO = pc.BANCO.replace('https://firestore.googleapis.com', '${base}')
 pc.pede = lambda url, corpo=None, token=None: {'idToken': '${kindle}'} if 'signIn' in url else real(url, corpo, token)
 print(pc.falta(*pc.busca({'chave': '', 'email': '', 'senha': '', 'projeto': 'demo-corrida'})))
 `]).toString();
-  assert.ok(Math.abs(Number(saida) - (0.67 * 100 - 0.4312 * 400)) < 1e-6);
+  assert.ok(Math.abs(Number(saida) - (0.67 * 100 - 0.4312 * 400 - 0.5 * 232)) < 1e-6);
 });

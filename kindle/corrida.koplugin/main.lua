@@ -14,6 +14,8 @@ local socketutil = require("socketutil")
 local LOGIN = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="
 local BANCO = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents"
 local LETRAS = 1500
+local LETRAS_MIN, LETRAS_MAX = 500, 4000
+local LETRAS_POR_TELA = 100
 
 local Corrida = WidgetContainer:extend{
     name = "corrida",
@@ -46,17 +48,19 @@ end
 
 function Corrida:paginas()
     local doc = self.ui.document
-    if doc.info.has_pages then return doc:getPageCount() end
+    local telas = doc:getPageCount()
+    if doc.info.has_pages then return telas end
+    local texto = doc:getTextFromXPointers(doc:getPageXPointer(1), doc:getPageXPointer(telas)) or ""
+    local _, letras = texto:gsub("[^\128-\191]", "")
+    if letras < telas * LETRAS_POR_TELA then return telas end
     if doc:hasPageMapDocumentProvided() and doc:isPageMapDocumentProvided() then
         local maior = 0
         for _, p in ipairs(doc:getPageMap()) do
             maior = math.max(maior, tonumber(p.label) or 0)
         end
-        if maior > 0 then return maior end
+        if letras >= maior * LETRAS_MIN and letras <= maior * LETRAS_MAX then return maior end
     end
-    local texto = doc:getTextFromXPointers(doc:getPageXPointer(1), doc:getPageXPointer(doc:getPageCount())) or ""
-    local _, letras = texto:gsub("[^\128-\191]", "")
-    return letras > 0 and math.ceil(letras / LETRAS) or nil
+    return math.ceil(letras / LETRAS)
 end
 
 function Corrida:anota()
@@ -78,12 +82,12 @@ function Corrida:anota()
 end
 
 function Corrida:pede(url, corpo, token)
-    local texto = JSON.encode(corpo)
+    local texto = corpo and JSON.encode(corpo) or ""
     local saida = {}
     socketutil:set_timeout(4, 8)
     local cod = socket.skip(1, http.request{
         url = url,
-        method = "POST",
+        method = corpo and "POST" or "GET",
         headers = {
             ["Content-Type"] = "application/json",
             ["Content-Length"] = tostring(#texto),
@@ -130,6 +134,21 @@ function Corrida:pacote()
     }
 end
 
+function Corrida:tiraJaPostos(livros, token)
+    local novo = false
+    for _, l in pairs(livros) do novo = novo or l.paginas end
+    if not novo then return true end
+    local eu, erro = self:pede(BANCO:format(self.cfg.projeto) .. "/gente/" .. self.cfg.dono, nil, token)
+    if not eu then return false, erro end
+    local postos = eu.fields.livros.mapValue.fields or {}
+    for id, l in pairs(livros) do
+        local campos = postos[id] and postos[id].mapValue.fields or {}
+        local n = campos.paginas or {}
+        if (tonumber(n.integerValue or n.doubleValue) or 0) > 0 then l.paginas = nil end
+    end
+    return true
+end
+
 function Corrida:manda()
     if not self.cfg.dono then return false, "falta settings/corrida.lua" end
     local livros = self.fila:readSetting("livros", {})
@@ -142,8 +161,10 @@ function Corrida:manda()
     })
     if not conta then return false, falha end
 
+    local ok, erro = self:tiraJaPostos(livros, conta.idToken)
+    if not ok then return false, erro end
     local url, corpo = self:pacote()
-    local ok, erro = self:pede(url, corpo, conta.idToken)
+    ok, erro = self:pede(url, corpo, conta.idToken)
     if not ok then return false, erro end
 
     local enviado = self.fila:readSetting("enviado", {})

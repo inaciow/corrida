@@ -74,9 +74,9 @@ O link do `.jar` está em [`downloadableEmulatorInfo.json`](https://github.com/f
 
 ## O que falta
 
-Em 26/12/2026 o site está no ar e o Kindle já mandou o primeiro progresso.
+Em 27/12/2026 o site está no ar, o Kindle manda o progresso e o celular trava.
 
-- [ ] Pôr o total de páginas nos livros que ainda não têm
 - [ ] Atualizar o plugin no Kindle. O que está lá manda a porcentagem, mas ainda não o total de páginas
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
-- [ ] Atualizar o app do celular para a 1.1. A 1.0 está instalada desde 27/12/2026 e deixava escapar quem reabria o app em menos de 2 segundos
+- [ ] Refazer o visual do site com a designer
+- [x] App 1.1 no celular, com a trava funcionando (27/12/2026)
