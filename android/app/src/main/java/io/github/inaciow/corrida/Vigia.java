@@ -40,8 +40,10 @@ public class Vigia extends AccessibilityService {
     private final Handler tela = new Handler(Looper.getMainLooper());
     private final SharedPreferences.OnSharedPreferenceChangeListener mudou = (p, chave) -> {
         if (chave != null && (chave.startsWith(Apps.CHAVE) || chave.equals(Sites.CHAVE))) escolhe();
+        if (Folga.CHAVE.equals(chave)) marcaFim();
     };
     private final Runnable olha = this::olha;
+    private final Runnable fimDaFolga = this::fimDaFolga;
     private static Vigia ativo;
     private Placar placar;
     private Set<String> apps = Set.of();
@@ -57,10 +59,32 @@ public class Vigia extends AccessibilityService {
         ativo = this;
         placar.prefs().registerOnSharedPreferenceChangeListener(mudou);
         escolhe();
+        marcaFim();
     }
 
     static void escolheDeNovo() {
         if (ativo != null) ativo.escolhe();
+    }
+
+    private void marcaFim() {
+        tela.removeCallbacks(fimDaFolga);
+        if (placar.folga() > 0) tela.postDelayed(fimDaFolga, placar.folga());
+    }
+
+    private void fimDaFolga() {
+        if (placar.folga() > 0) {
+            marcaFim();
+            return;
+        }
+        if (!placar.fecha()) return;
+        for (AccessibilityWindowInfo j : getWindows()) {
+            AccessibilityNodeInfo raiz = j.getRoot();
+            String pacote = raiz == null ? "" : String.valueOf(raiz.getPackageName());
+            if (naFrente(pacote)) {
+                expulsa(pacote);
+                return;
+            }
+        }
     }
 
     private void escolhe() {
@@ -79,11 +103,11 @@ public class Vigia extends AccessibilityService {
         if (placar == null || e.getPackageName() == null) return;
         String pacote = e.getPackageName().toString();
         boolean abriu = e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-        boolean travado = placar.travado();
-        boolean pego = apps.contains(pacote) ? abriu || travado && naFrente(pacote) : emSiteProibido(pacote);
+        boolean fecha = placar.fecha();
+        boolean pego = apps.contains(pacote) ? abriu || fecha && naFrente(pacote) : emSiteProibido(pacote);
         if (!pego) return;
-        if (travado) expulsa(pacote);
-        if (placar.idade() > (travado ? VALIDADE_TRAVADO : VALIDADE)) busca(pacote);
+        if (fecha) expulsa(pacote);
+        if (placar.idade() > (fecha ? VALIDADE_TRAVADO : VALIDADE)) busca(pacote);
     }
 
     private void busca(String pacote) {
@@ -100,7 +124,7 @@ public class Vigia extends AccessibilityService {
                 buscando = false;
                 boolean agora = placar.travado();
                 if (antes && !agora) avisa(getString(R.string.liberou));
-                if (!antes && agora && naFrente(pacote)) expulsa(pacote);
+                if (!antes && placar.fecha() && naFrente(pacote)) expulsa(pacote);
             });
         });
     }
@@ -111,7 +135,7 @@ public class Vigia extends AccessibilityService {
 
     private void olha() {
         String pacote = expulso;
-        if (placar.travado() && naFrente(pacote) && vezes < INSISTE) {
+        if (placar.fecha() && naFrente(pacote) && vezes < INSISTE) {
             vezes++;
             if (apps.contains(pacote)) performGlobalAction(GLOBAL_ACTION_HOME);
             expulsa(pacote);
@@ -211,6 +235,7 @@ public class Vigia extends AccessibilityService {
         if (placar != null) placar.prefs().unregisterOnSharedPreferenceChangeListener(mudou);
         ativo = null;
         tela.removeCallbacks(olha);
+        tela.removeCallbacks(fimDaFolga);
         fila.shutdownNow();
         super.onDestroy();
     }

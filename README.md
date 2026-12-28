@@ -19,6 +19,7 @@ Não há servidor próprio. O Firebase guarda os dados e cada parte fala direto 
 - Trava quando `páginas de quem trava < fator × páginas da outra pessoa`. As duas pessoas e o fator são escolhidos no site.
 - No site, página, total e porcentagem se atualizam entre si.
 - Tocar no nome de alguém, no site ou no app, mostra os livros da pessoa.
+- Travado, cada aparelho tem meia hora de folga por dia, de uma vez só.
 - As outras pessoas entram no placar, mas não mexem na trava.
 
 A conta está escrita três vezes: `conta.js` (site), `pc/corrida` (PC) e `Pessoa.java` com `Regra.java` (celular). As três passam pelos mesmos exemplos, em `testes/casos.json`. Se mudar uma, muda as outras.
@@ -79,4 +80,5 @@ Em 27/12/2026 o site está no ar, o Kindle manda o progresso e o celular trava.
 - [ ] Atualizar o plugin no Kindle. O que está lá manda a porcentagem, mas ainda não o total de páginas
 - [ ] Instalar a trava no PC e no laptop, e ver a primeira trava de verdade
 - [ ] Refazer o visual do site com a designer
+- [ ] Pôr o app 1.2, com a meia hora por dia, no celular
 - [x] App 1.1 no celular, com a trava funcionando (27/12/2026)

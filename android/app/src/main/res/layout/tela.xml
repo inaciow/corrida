@@ -26,6 +26,16 @@
             android:id="@+id/meta"
             style="@style/Texto.Fraco" />
 
+        <Button
+            android:id="@+id/folga"
+            style="@style/Botao"
+            android:text="@string/folga" />
+
+        <TextView
+            android:id="@+id/folga_como"
+            style="@style/Texto.Fraco"
+            android:layout_marginTop="8dp" />
+
         <TextView
             android:id="@+id/aviso"
             style="@style/Texto"

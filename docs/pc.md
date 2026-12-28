@@ -33,11 +33,21 @@ A configuração vai para `/etc/corrida.json`. Ela tem senha e não vai para o g
 sudo corrida ver
 sudo corrida
 sudo corrida solta
+sudo corrida folga
 systemctl list-timers corrida.timer
 journalctl -u corrida
 ```
 
 `ver` só mostra a situação. Sem nada, aplica na hora. `solta` libera tudo, mas o timer trava de novo em até 15 minutos.
+
+## Meia hora por dia
+
+`sudo corrida folga` abre tudo por 30 minutos seguidos, uma vez por dia. No fim trava de novo sozinho, na hora certa e mesmo sem internet. Ler o que falta durante a folga também libera.
+
+- Só funciona se estiver travado, para não gastar à toa.
+- O navegador pode levar cerca de um minuto para perceber que os sites voltaram. A janela anônima só volta reabrindo o navegador.
+- A hora em que a folga começou fica em `/var/lib/corrida.folga`. A duração é `MEIA_HORA`, em `pc/corrida`.
+- Cada aparelho tem a sua: usar a do PC não gasta a do celular.
 
 Para tirar de vez: `sudo pc/remove`.
 

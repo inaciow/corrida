@@ -3,7 +3,9 @@ import os
 import shutil
 import stat
 import tempfile
+import time
 import unittest
+import urllib.error
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from unittest import mock
@@ -37,6 +39,8 @@ class Trava(unittest.TestCase):
             Path(arq).parent.mkdir(parents=True, exist_ok=True)
             Path(arq).write_text(texto)
         os.chmod(pc.STEAM, 0o755)
+        Path(pc.FOLGA).parent.mkdir(parents=True, exist_ok=True)
+        Path(pc.FOLGA).unlink(missing_ok=True)
 
     def estado(self):
         return (
@@ -65,6 +69,39 @@ class Trava(unittest.TestCase):
             with mock.patch.object(pc, 'busca', side_effect=OSError), mock.patch('sys.argv', ['corrida']):
                 self.assertRaises(SystemExit, pc.main)
             self.assertEqual(self.estado(), antes)
+
+    def roda(self, *acao, quando, busca=None):
+        with mock.patch.object(pc, 'busca', side_effect=busca or [atrasado()]), \
+                mock.patch('sys.argv', ['corrida', *acao]), mock.patch.object(time, 'time', return_value=quando):
+            pc.main()
+
+    def test_folga(self):
+        dia = time.mktime((2026, 12, 28, 14, 0, 0, 0, 0, -1))
+        solto = self.estado()
+        self.assertRaises(SystemExit, self.roda, 'folga', quando=dia)
+        self.roda(quando=dia)
+        preso = self.estado()
+        self.assertNotEqual(preso, solto)
+        self.roda('folga', quando=dia)
+        self.assertEqual(self.estado(), solto)
+        self.roda(quando=dia + 1799)
+        self.assertEqual(self.estado(), solto)
+        self.roda('fim', quando=dia + 1800)
+        self.assertEqual(self.estado(), preso)
+        self.assertRaises(SystemExit, self.roda, 'folga', quando=dia + 3600)
+        self.assertEqual(self.estado(), preso)
+        self.roda('folga', quando=dia + 86400)
+        self.assertEqual(self.estado(), solto)
+        recusa = urllib.error.HTTPError('', 403, '', {}, None)
+        for erro in (OSError(), recusa):
+            pc.aplica(False)
+            self.assertRaises(SystemExit, self.roda, 'fim', quando=dia + 86400 + 1800, busca=erro)
+            self.assertEqual(self.estado(), preso)
+
+
+def atrasado():
+    livro = {'l': {'ate': 0.5, 'paginas': 400}}
+    return 0.5, {'livros': {}}, {'livros': livro}
 
 
 if __name__ == '__main__':

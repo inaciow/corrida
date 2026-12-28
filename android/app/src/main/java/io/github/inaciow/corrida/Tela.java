@@ -1,6 +1,7 @@
 package io.github.inaciow.corrida;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -20,7 +21,9 @@ import android.widget.TextView;
 
 import org.json.JSONException;
 
+import java.text.DateFormat;
 import java.text.NumberFormat;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +51,7 @@ public class Tela extends Activity {
         avisa(0);
         toque(R.id.site, () -> abre(new Intent(Intent.ACTION_VIEW, Uri.parse(Placar.SITE))));
         toque(R.id.colar, this::cola);
+        toque(R.id.folga, this::pedeFolga);
         toque(R.id.acessibilidade, () -> abre(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         toque(R.id.info, () -> abre(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.fromParts("package", getPackageName(), null))));
@@ -80,10 +84,11 @@ public class Tela extends Activity {
         Regra regra = placar.regra();
         boolean pronto = placar.configurado();
         boolean travado = placar.travado();
+        boolean folga = travado && placar.folga() > 0;
 
         TextView situacao = findViewById(R.id.situacao);
-        situacao.setText(!pronto || regra == null ? R.string.nome : travado ? R.string.travado : R.string.liberado);
-        situacao.setTextColor(getColor(regra == null ? R.color.texto : travado ? R.color.alerta : R.color.cor));
+        situacao.setText(!pronto || regra == null ? R.string.nome : folga ? R.string.na_folga : travado ? R.string.travado : R.string.liberado);
+        situacao.setTextColor(getColor(regra == null ? R.color.texto : travado && !folga ? R.color.alerta : R.color.cor));
 
         mostra(R.id.saldo, regra != null);
         mostra(R.id.meta, regra != null);
@@ -94,9 +99,31 @@ public class Tela extends Activity {
                 NumberFormat.getInstance(BR).format(regra.fator()), regra.contra().nome()));
         }
 
+        pintaFolga(travado && ligado());
         mostra(R.id.configurar, !pronto);
         mostra(R.id.ligar, pronto && !ligado());
         pintaGente();
+    }
+
+    private void pintaFolga(boolean preso) {
+        long resta = placar.folga();
+        mostra(R.id.folga, preso && resta == 0 && !placar.folgaUsada());
+        mostra(R.id.folga_como, preso);
+        escreve(R.id.folga_como, resta > 0
+            ? getString(R.string.folga_ate, DateFormat.getTimeInstance(DateFormat.SHORT, BR).format(new Date(System.currentTimeMillis() + resta)))
+            : getString(placar.folgaUsada() ? R.string.folga_usada : R.string.folga_como));
+    }
+
+    private void pedeFolga() {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.folga_pergunta)
+            .setMessage(R.string.folga_como)
+            .setNegativeButton(R.string.agora_nao, null)
+            .setPositiveButton(R.string.comecar, (d, qual) -> {
+                placar.usaFolga();
+                pinta();
+            })
+            .show();
     }
 
     private void pintaGente() {

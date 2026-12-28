@@ -46,6 +46,15 @@ As listas estão em `Parecidos.java`. Com a trava ligada e a leitura atrasada, n
 - **Sempre:** as redes da lista `SEMPRE`, em `Endereco.java`.
 - **Os teus:** em **Sites que travam**, no app. Pode ser o site inteiro (`exemplo.com`) ou uma parte (`exemplo.com/jogo`). Travado, dá para adicionar, mas não para tirar.
 
+## Meia hora por dia
+
+Travado, aparece o botão **Usar a meia hora de hoje**. Ele abre tudo por 30 minutos seguidos, uma vez por dia, e não dá para pausar. No fim, o que estiver aberto fecha.
+
+- O dia vira à meia-noite.
+- Durante a folga continua não dando para desmarcar app nem tirar site.
+- Cada aparelho tem a sua: usar a do celular não gasta a do PC.
+- A duração é `DURA`, em `Folga.java`.
+
 ## Arquivos
 
 | Arquivo | O que faz |
@@ -53,6 +62,7 @@ As listas estão em `Parecidos.java`. Com a trava ligada e a leitura atrasada, n
 | `Vigia.java` | o serviço: percebe o app ou site e expulsa |
 | `Placar.java` | lê o Firebase e guarda o último estado |
 | `Pessoa.java`, `Regra.java` | a mesma conta do site e do PC |
+| `Folga.java` | a meia hora por dia |
 | `Apps.java` | os apps instalados e quais travam |
 | `Sites.java` | os sites que a pessoa adicionou |
 | `Endereco.java` | entende um endereço e diz se ele trava |

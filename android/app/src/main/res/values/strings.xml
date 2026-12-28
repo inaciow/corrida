@@ -32,6 +32,15 @@
         <item quantity="other">De sobra: %d páginas</item>
     </plurals>
 
+    <string name="na_folga">Folga</string>
+    <string name="folga">Usar a meia hora de hoje</string>
+    <string name="folga_como">Abre tudo por 30 minutos seguidos, uma vez por dia. Não dá para pausar.</string>
+    <string name="folga_ate">Folga até %s. Depois trava de novo.</string>
+    <string name="folga_usada">A meia hora de hoje já foi. Amanhã tem outra.</string>
+    <string name="folga_pergunta">Começar a meia hora agora?</string>
+    <string name="comecar">Começar</string>
+    <string name="agora_nao">Agora não</string>
+
     <string name="placar">Placar</string>
     <plurals name="paginas">
         <item quantity="one">%d página</item>

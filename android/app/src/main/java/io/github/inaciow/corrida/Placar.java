@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -51,6 +52,22 @@ final class Placar {
 
     boolean travado() {
         return Regra.trava(falta());
+    }
+
+    boolean fecha() {
+        return travado() && folga() == 0;
+    }
+
+    long folga() {
+        return Folga.resta(p.getLong(Folga.CHAVE, 0), System.currentTimeMillis());
+    }
+
+    boolean folgaUsada() {
+        return Folga.usada(p.getLong(Folga.CHAVE, 0), System.currentTimeMillis(), ZoneId.systemDefault());
+    }
+
+    void usaFolga() {
+        p.edit().putLong(Folga.CHAVE, System.currentTimeMillis()).apply();
     }
 
     double falta() {

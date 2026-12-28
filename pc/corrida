@@ -4,18 +4,21 @@ import math
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
 RAIZ = os.environ.get('CORRIDA_RAIZ', '')
 CFG = RAIZ + '/etc/corrida.json'
 HOSTS = RAIZ + '/etc/hosts'
+FOLGA = RAIZ + '/var/lib/corrida.folga'
 STEAM = RAIZ + '/usr/bin/steam'
 POLITICAS = [
     RAIZ + '/etc/firefox/policies/policies.json',
     RAIZ + '/usr/lib/librewolf/distribution/policies.json',
 ]
 MARCA = '#corrida'
+MEIA_HORA = 30 * 60
 SITES = (
     'twitter.com www.twitter.com mobile.twitter.com x.com www.x.com mobile.x.com '
     'youtube.com www.youtube.com m.youtube.com youtu.be www.youtu.be youtubei.googleapis.com '
@@ -112,6 +115,43 @@ def steam(trava):
         subprocess.run(['pkill', '-x', 'steam'])
 
 
+def travado():
+    with open(HOSTS) as f:
+        return MARCA in f.read()
+
+
+def inicio():
+    try:
+        with open(FOLGA) as f:
+            return float(f.read())
+    except (OSError, ValueError):
+        return 0
+
+
+def em_folga():
+    return 0 <= time.time() - inicio() < MEIA_HORA
+
+
+def hora(quando):
+    return time.strftime('%H:%M', time.localtime(quando))
+
+
+def folga():
+    if em_folga():
+        sys.exit(f'já estás na folga, até {hora(inicio() + MEIA_HORA)}')
+    if not travado():
+        sys.exit('não está travado, guarda a meia hora')
+    if time.localtime(inicio())[:3] == time.localtime(time.time())[:3]:
+        sys.exit('a meia hora de hoje já foi')
+    with open(FOLGA, 'w') as f:
+        f.write(str(time.time()))
+    if not RAIZ:
+        subprocess.run(['systemd-run', '--quiet', '--collect', f'--on-active={MEIA_HORA}',
+                        '--timer-property=AccuracySec=1s', '/usr/local/bin/corrida', 'fim'], check=True)
+    aplica(False)
+    print(f'folga até {hora(inicio() + MEIA_HORA)}')
+
+
 def aplica(trava):
     sites(trava)
     anonima(trava)
@@ -122,18 +162,26 @@ def main():
     acao = sys.argv[1] if len(sys.argv) > 1 else ''
     if acao == 'solta':
         return aplica(False)
+    if acao == 'folga':
+        return folga()
     with open(CFG) as f:
         cfg = json.load(f)
     try:
         f = falta(*busca(cfg))
-    except urllib.error.HTTPError as e:
-        sys.exit('falta escolher a regra no site' if e.code == 404 else f'o Firebase recusou, fica como estava: {e}')
     except (OSError, KeyError, ValueError) as e:
-        sys.exit(f'sem resposta, fica como estava: {e!r}')
+        fica = 'fica como estava'
+        if acao == 'fim':
+            aplica(True)
+            fica = 'travado no fim da folga'
+        if not isinstance(e, urllib.error.HTTPError):
+            sys.exit(f'sem resposta, {fica}: {e!r}')
+        sys.exit('falta escolher a regra no site' if e.code == 404 else f'o Firebase recusou, {fica}: {e}')
     trava = f > 1e-6
     print(f'travado, páginas que faltam: {math.ceil(f - 1e-6)}' if trava else f'liberado, páginas de sobra: {math.floor(1e-6 - f)}')
+    if em_folga():
+        print(f'folga até {hora(inicio() + MEIA_HORA)}')
     if acao != 'ver':
-        aplica(trava)
+        aplica(trava and not em_folga())
 
 
 if __name__ == '__main__':
